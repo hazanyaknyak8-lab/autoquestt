@@ -31,8 +31,19 @@ UPSTASH_URL   = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
 UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
 
 DONE_TTL = 300  # must match web_server.WATCH_TTL headroom
+STATUS_TTL = 60  # short — link.html only needs this window to pick up the result
 
 ALLOWED_ORIGIN = "https://discord.com"
+
+
+def _set_status(state: str, value: str):
+    """Best-effort — polling is a UX nicety, never block the real link on it."""
+    if not state:
+        return
+    try:
+        _upstash("SET", f"oauth:status:{state}", value, "EX", str(STATUS_TTL))
+    except Exception as e:
+        print(f"[link] status write failed state={state}: {e}")
 
 
 def _upstash(*cmd):
@@ -63,6 +74,31 @@ class handler(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
 
+    def do_GET(self):
+        """GET /api/link?peek=<state> — polled by link.html (same origin, no
+        CORS needed) to show real-time status instead of relying on the
+        bookmarklet's alert() which fires in the other (discord.com) tab."""
+        from urllib.parse import urlparse, parse_qs
+        qs = parse_qs(urlparse(self.path).query)
+        state = (qs.get("peek", [""])[0] or "").strip()
+        if not state:
+            return self._send(400, {"error": "missing_state"})
+        if not (UPSTASH_URL and UPSTASH_TOKEN):
+            return self._send(500, {"error": "UPSTASH_REDIS_REST_URL/TOKEN not set on Vercel"})
+        try:
+            raw = _upstash("GET", f"oauth:status:{state}")
+        except Exception as e:
+            print(f"[link] status read failed: {e}")
+            return self._send(200, {"status": "pending"})  # fail open, keep polling
+
+        if not raw or raw == "pending":
+            return self._send(200, {"status": "pending"})
+        if raw == "ok":
+            return self._send(200, {"status": "ok"})
+        if raw.startswith("error:"):
+            return self._send(200, {"status": "error", "error": raw[len("error:"):]})
+        return self._send(200, {"status": "pending"})
+
     def do_POST(self):
         if not (UPSTASH_URL and UPSTASH_TOKEN):
             return self._send(500, {"error": "UPSTASH_REDIS_REST_URL/TOKEN not set on Vercel"})
@@ -83,17 +119,21 @@ class handler(BaseHTTPRequestHandler):
             uid = _upstash("GETDEL", f"oauth:state:{state}")
         except Exception as e:
             print(f"[link] state lookup failed: {e}")
+            _set_status(state, "error:storage_error")
             return self._send(502, {"error": "storage_error"})
 
         if not uid:
+            _set_status(state, "error:session_expired")
             return self._send(400, {"error": "session_expired"})
 
         try:
             _upstash("SET", f"oauth:done:{uid}", json.dumps({"token": token}), "EX", str(DONE_TTL))
         except Exception as e:
             print(f"[link] write failed uid={uid}: {e}")
+            _set_status(state, "error:storage_error")
             return self._send(502, {"error": "storage_error"})
 
+        _set_status(state, "ok")
         self._send(200, {"ok": True})
 
     def _send(self, status, payload):
