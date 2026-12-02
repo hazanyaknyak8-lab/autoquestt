@@ -1,67 +1,63 @@
-// content.js — runs on discord.com
-// Two entry points:
-//   A) chrome.runtime message "do_link"  — triggered by background.js (extension flow)
-//   B) window.postMessage {erza_link:1}  — triggered by link.html opening this tab (no-extension flow)
-// In both cases: grab token, postMessage result back to window.opener (link.html).
-// The fetch to /api/link happens in link.html, NOT here — avoids Discord's CSP entirely.
+// content.js — discord.com
+// Grabs the session token from webpack and returns it.
+// Never fetches to external URLs — avoids Discord CSP entirely.
+// Two entry points: chrome.runtime message OR window.postMessage from link.html.
 
 function getToken() {
   try {
     if (typeof window.webpackChunkdiscord_app === 'undefined') return null;
-    const req = window.webpackChunkdiscord_app.push([[Symbol()], {}, r => r]);
+    var req = window.webpackChunkdiscord_app.push([[Symbol()], {}, function (r) { return r; }]);
     window.webpackChunkdiscord_app.pop();
-    for (const id in req.c) {
-      const m = req.c[id]?.exports;
-      if (!m) continue;
-      for (const cand of [m, m.default, m.Z, m.ZP, m.A, m.Ay, m.a, m.auth]) {
-        if (cand && typeof cand.getToken === 'function') {
-          const t = cand.getToken();
-          if (t && t.length > 10) return t;
+    var keys = Object.keys(req.c);
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var ex = req.c[keys[i]].exports;
+        if (!ex) continue;
+        var shapes = [ex, ex.default, ex.Z, ex.ZP, ex.A, ex.Ay, ex.a, ex.auth];
+        for (var j = 0; j < shapes.length; j++) {
+          var s = shapes[j];
+          if (s && typeof s.getToken === 'function') {
+            var t = s.getToken();
+            if (t && t.length > 10) return t;
+          }
+          if (s && typeof s.token === 'string' && s.token.length > 20) return s.token;
         }
-        if (cand && typeof cand.token === 'string' && cand.token.length > 20) return cand.token;
-      }
+      } catch (e) {}
     }
-  } catch (_) {}
+  } catch (e) {}
   return null;
 }
 
-async function grabToken(retries = 8, interval = 1200) {
-  for (let i = 0; i < retries; i++) {
-    const t = getToken();
+async function grabToken() {
+  for (var i = 0; i < 8; i++) {
+    var t = getToken();
     if (t) return t;
-    await new Promise(r => setTimeout(r, interval));
+    await new Promise(function (r) { setTimeout(r, 1200); });
   }
   return null;
 }
 
-// ── A: postMessage from link.html (window.opener) ───────────────────────────
-// link.html opens discord.com/app → this content script picks up the message
-// and replies to window.opener. No cross-origin fetch needed anywhere.
-window.addEventListener('message', async function handler(ev) {
-  // only accept from our vercel origin
-  if (!ev.data || ev.data.erza_link !== 1) return;
-  const replyOrigin = ev.data.origin; // e.g. https://erzaautoquest.vercel.app
-
-  const token = await grabToken();
-  if (!token) {
-    ev.source?.postMessage({ erza: 1, ok: false, error: 'not_logged_in' }, replyOrigin);
-    return;
-  }
-  ev.source?.postMessage({ erza: 1, ok: true, token }, replyOrigin);
-  window.removeEventListener('message', handler);
+// A: chrome.runtime (extension flow) — returns {ok, token} to background.js
+chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
+  if (msg.type !== 'do_link') return;
+  grabToken().then(function (token) {
+    if (token) sendResponse({ ok: true, token: token });
+    else       sendResponse({ ok: false, error: 'not_logged_in' });
+  });
+  return true;
 });
 
-// ── B: chrome.runtime message from background.js (extension flow) ───────────
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg.type !== 'do_link') return;
-
-  grabToken().then(token => {
-    if (!token) {
-      sendResponse({ ok: false, error: 'Could not get token — are you logged in?' });
-      return;
-    }
-    // Send token back to background.js; link.html does the actual fetch
-    sendResponse({ ok: true, token });
-  });
-  return true; // async
+// B: window.postMessage from link.html (fallback, no extension)
+// link.html opens discord.com/app → we reply to window.opener with token
+// link.html then does the actual fetch (no CSP on its end)
+window.addEventListener('message', async function (ev) {
+  if (!ev.data || ev.data.erza_link !== 1) return;
+  var replyOrigin = ev.data.origin;
+  var src = ev.source;
+  var token = await grabToken();
+  if (!token) {
+    if (src) src.postMessage({ erza: 1, ok: false, error: 'not_logged_in' }, replyOrigin);
+    return;
+  }
+  if (src) src.postMessage({ erza: 1, ok: true, token: token }, replyOrigin);
 });
