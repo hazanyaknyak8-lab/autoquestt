@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Link Account — Erza Auto Quest</title>
-<link rel="icon" href="assets/erza.jpg">
 <style>
   :root{
     color-scheme:dark;
-    --bg0:#07070d; --bg1:#0c0c16; --line:#1e1e2e; --line2:#2a2a3c;
-    --txt:#e8e8f0; --txt2:#9a9ab0; --txt3:#55556a;
-    --blurple:#5865F2; --blurple2:#4752c4;
-    --ok:#3ba55d; --err:#ed4245;
+    --bg0:#07070d;--bg1:#0c0c16;--line:#1e1e2e;--line2:#2a2a3c;
+    --txt:#e8e8f0;--txt2:#9a9ab0;--txt3:#55556a;
+    --blurple:#5865F2;--blurple2:#4752c4;
+    --ok:#3ba55d;--err:#ed4245;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -22,72 +21,81 @@
       radial-gradient(circle at 15% 10%,#0d1030,transparent 50%),
       var(--bg0);
     font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--txt);padding:24px;
-    overflow-x:hidden;
   }
-
   .card{
-    width:min(560px,94vw);padding:32px;border-radius:24px;background:var(--bg1);
+    width:min(540px,94vw);padding:36px;border-radius:24px;background:var(--bg1);
     border:1px solid var(--line);position:relative;overflow:hidden;
     opacity:0;transform:translateY(14px);
     animation:cardIn .5s cubic-bezier(.16,1,.3,1) forwards;
   }
   @keyframes cardIn{to{opacity:1;transform:translateY(0)}}
-
   .glow{
     position:absolute;inset:-40% -40% auto auto;width:260px;height:260px;border-radius:50%;
     background:radial-gradient(circle,rgba(88,101,242,.25),transparent 70%);
     pointer-events:none;filter:blur(10px);
   }
+  h1{font-size:23px;margin-bottom:6px;letter-spacing:-.01em}
+  .sub{color:var(--txt2);font-size:13.5px;margin-bottom:22px}
 
-  h1{font-size:23px;margin-bottom:4px;letter-spacing:-.01em}
-  .sub{color:var(--txt2);font-size:13.5px;margin-bottom:18px}
+  /* -- Extension path -- */
+  #ext-path{}
+  .ext-badge{
+    display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;
+    background:rgba(59,165,93,.12);border:1px solid rgba(59,165,93,.35);
+    color:var(--ok);font-size:12px;font-weight:600;letter-spacing:.05em;margin-bottom:18px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;padding:15px 24px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--blurple),var(--blurple2));color:#fff;
+    font-weight:700;font-size:15px;
+    box-shadow:0 4px 20px rgba(88,101,242,.4);
+    transition:transform .15s,box-shadow .15s,opacity .15s;
+    animation:btnPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes btnPulse{0%,100%{box-shadow:0 4px 20px rgba(88,101,242,.4)}50%{box-shadow:0 4px 28px rgba(88,101,242,.65)}}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(88,101,242,.55);animation:none}
+  .btn:active{transform:translateY(0) scale(.98);animation:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;animation:none}
+  .note{margin-top:12px;font-size:12.5px;color:var(--txt3);line-height:1.6}
 
-  .steps{display:flex;align-items:center;gap:6px;margin:4px 0 20px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);transition:background .3s,transform .3s}
-  .dot.active{background:var(--blurple);transform:scale(1.25)}
+  /* -- No-extension fallback -- */
+  #fallback-path{display:none}
+  .steps{display:flex;align-items:center;gap:6px;margin-bottom:20px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);transition:background .3s,transform .3s;flex-shrink:0}
+  .dot.active{background:var(--blurple);transform:scale(1.3)}
   .dot.done{background:var(--ok)}
-  .steps .bar{flex:1;height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
-  .steps .bar i{display:block;height:100%;width:0;background:var(--blurple);transition:width .4s ease}
-
-  p{color:var(--txt2);line-height:1.6;font-size:14px;margin:10px 0}
-  ol{color:#c7c7d8;font-size:14px;line-height:2;margin:14px 0 16px 20px}
+  .bar{flex:1;height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--blurple);transition:width .5s ease}
+  ol{color:#c7c7d8;font-size:13.5px;line-height:2.1;margin:14px 0 16px 20px}
   ol li::marker{color:var(--blurple)}
-  code{background:#1a1a28;padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all;color:#cfd3ff}
-
+  code{background:#1a1a28;padding:2px 7px;border-radius:6px;font-size:12px;color:#cfd3ff}
   .bm{
-    display:inline-flex;align-items:center;gap:8px;margin:6px 0 16px;padding:13px 22px;border-radius:12px;
+    display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;
     background:linear-gradient(135deg,var(--blurple),var(--blurple2));color:#fff;
     font-weight:600;font-size:14px;text-decoration:none;cursor:grab;
     box-shadow:0 4px 18px rgba(88,101,242,.35);
-    transition:transform .15s ease, box-shadow .15s ease;
-    animation:bmPulse 2.4s ease-in-out infinite;
+    transition:transform .15s,box-shadow .15s;
   }
   .bm:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(88,101,242,.5)}
-  .bm:active{cursor:grabbing;transform:translateY(0) scale(.98)}
-  @keyframes bmPulse{
-    0%,100%{box-shadow:0 4px 18px rgba(88,101,242,.35)}
-    50%{box-shadow:0 4px 26px rgba(88,101,242,.6)}
-  }
-
-  details{margin:6px 0 4px}
-  summary{cursor:pointer;color:var(--txt2);font-size:13px;list-style:none;display:flex;align-items:center;gap:6px}
-  summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸";display:inline-block;transition:transform .2s ease;color:var(--txt3)}
-  details[open] summary::before{transform:rotate(90deg)}
-  details[open] summary{color:var(--txt)}
-
   .paste-row{display:flex;gap:8px;margin-top:10px}
   textarea{
-    flex:1;height:84px;background:#06060c;color:#9fe3b0;border:1px solid var(--line);border-radius:10px;
-    padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;resize:vertical;
+    flex:1;height:76px;background:#06060c;color:#9fe3b0;border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;resize:vertical;
   }
-  .copy{
+  .copy-btn{
     flex-shrink:0;align-self:flex-start;background:#15151f;border:1px solid var(--line2);color:var(--txt2);
-    border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+    border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;transition:all .15s;
   }
-  .copy:hover{background:#1c1c2a;color:var(--txt);border-color:var(--blurple)}
-  .copy.copied{color:var(--ok);border-color:var(--ok)}
+  .copy-btn:hover{background:#1c1c2a;color:var(--txt);border-color:var(--blurple)}
+  .copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+  details{margin:8px 0 4px}
+  summary{cursor:pointer;color:var(--txt2);font-size:13px;list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";display:inline-block;transition:transform .2s;color:var(--txt3)}
+  details[open] summary::before{transform:rotate(90deg)}
 
+  /* -- Shared status box -- */
   .status{
     margin-top:18px;border-radius:14px;padding:14px 16px;display:none;align-items:center;gap:12px;
     border:1px solid var(--line);background:#0a0a14;
@@ -97,36 +105,26 @@
   .status.wait{border-color:#2a2a4a}
   .status.ok{border-color:var(--ok)}
   .status.bad{border-color:var(--err)}
-
-  .spinner{
-    width:18px;height:18px;border-radius:50%;flex-shrink:0;
-    border:2.5px solid #2a2a3c;border-top-color:var(--blurple);
-    animation:spin .7s linear infinite;
-  }
+  .spinner{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:2.5px solid #2a2a3c;border-top-color:var(--blurple);animation:spin .7s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .ico-ok,.ico-err{width:20px;height:20px;flex-shrink:0;border-radius:50%}
+  .ico-ok{background:var(--ok)}
+  .ico-err{background:var(--err)}
+  .st-txt{font-size:13.5px;color:var(--txt);line-height:1.45}
+  .st-txt b{color:#fff}
 
-  .check,.cross{width:20px;height:20px;flex-shrink:0;border-radius:50%;position:relative}
-  .check{background:var(--ok)}
-  .cross{background:var(--err)}
-  .check::after{
-    content:"";position:absolute;left:5px;top:9px;width:9px;height:4px;border-left:2px solid #061a0d;
-    border-bottom:2px solid #061a0d;transform:rotate(-45deg);
-    animation:pop .25s ease .1s backwards;
-  }
-  .cross::before,.cross::after{content:"";position:absolute;left:5px;top:9px;width:10px;height:2px;background:#2a0607}
-  .cross::before{transform:rotate(45deg)}
-  .cross::after{transform:rotate(-45deg)}
-  @keyframes pop{from{transform:scale(0) rotate(-45deg)}to{transform:scale(1) rotate(-45deg)}}
-
-  .status-text{font-size:13.5px;color:var(--txt);line-height:1.45}
-  .status-text b{color:#fff}
-
-  .err-box{
-    color:var(--err);background:rgba(237,66,69,.08);border:1px solid rgba(237,66,69,.3);
-    border-radius:12px;padding:14px;font-size:13.5px;
-  }
-
+  .err-box{color:var(--err);background:rgba(237,66,69,.08);border:1px solid rgba(237,66,69,.3);border-radius:12px;padding:14px;font-size:13.5px;}
   .foot{margin-top:22px;font-size:11px;color:var(--txt3)}
+
+  /* install CTA */
+  .install-cta{
+    display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;
+    background:rgba(88,101,242,.07);border:1px solid rgba(88,101,242,.25);margin-bottom:20px;
+  }
+  .install-cta .ico{font-size:26px;flex-shrink:0}
+  .install-cta p{font-size:13px;color:var(--txt2);line-height:1.5}
+  .install-cta a{color:var(--blurple);text-decoration:none;font-weight:600}
+  .install-cta a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -134,12 +132,42 @@
   <div class="glow"></div>
 
   <div id="state-warning" class="err-box" style="display:none">
-    No link session found in this URL. Go back to Discord and run <code>/link</code> again.
+    No link session found. Go back to Discord and run <code>/link</code> again.
   </div>
 
-  <div id="main" style="display:none">
-    <h1>Link your Discord account</h1>
-    <p class="sub">One click, takes a few seconds.</p>
+  <!-- EXTENSION PATH (shown when extension detected) -->
+  <div id="ext-path" style="display:none">
+    <h1>Link Account</h1>
+    <p class="sub">Extension detected — one click and you're done.</p>
+
+    <span class="ext-badge">✓ Extension Active</span>
+
+    <br>
+    <button class="btn" id="extLinkBtn" type="button">⚡ Connect Now</button>
+
+    <p class="note">
+      Make sure you're logged in to Discord in this browser.<br>
+      The extension will grab your session automatically.
+    </p>
+
+    <div class="status" id="ext-status">
+      <div id="extIcon"><div class="spinner"></div></div>
+      <div class="st-txt" id="extText">Connecting...</div>
+    </div>
+  </div>
+
+  <!-- NO-EXTENSION FALLBACK (shown when no extension) -->
+  <div id="fallback-path" style="display:none">
+    <h1>Link Account</h1>
+    <p class="sub">Follow these steps — takes under a minute.</p>
+
+    <div class="install-cta">
+      <div class="ico">🧩</div>
+      <p>
+        Install the <a href="erza-extension.zip" download>Erza Chrome Extension</a> for
+        one-click linking next time — no console needed.
+      </p>
+    </div>
 
     <div class="steps">
       <div class="dot active" id="s1"></div>
@@ -149,31 +177,26 @@
       <div class="dot" id="s3"></div>
     </div>
 
-    <p>
-      A normal "Authorize" login only proves who you are — it can't reach the quest
-      endpoints at all, OAuth tokens are blocked from them. This step grabs your
-      actual Discord session instead, the same way the Discord app itself talks to
-      those endpoints.
-    </p>
     <ol>
-      <li>Open <code>discord.com/app</code> in this browser and make sure you're logged in</li>
+      <li>Open <code>discord.com/app</code> in this browser — make sure you're logged in</li>
       <li>Drag the button below to your bookmarks bar</li>
       <li>Switch to the Discord tab and click that bookmark</li>
     </ol>
+
     <a class="bm" id="bookmarklet" href="#">⚡ Link Erza Auto Quest</a>
 
     <details>
-      <summary>Can't drag bookmarks? (mobile / some browsers)</summary>
-      <p style="margin-top:8px">Open devtools console (F12) on the Discord tab and paste this instead:</p>
+      <summary>Can't drag? Paste in console instead</summary>
+      <p style="margin-top:8px;font-size:13px;color:var(--txt2)">Open devtools (F12) on the Discord tab, go to Console, paste:</p>
       <div class="paste-row">
         <textarea id="script" readonly onclick="this.select()"></textarea>
-        <button class="copy" id="copyBtn" type="button">Copy</button>
+        <button class="copy-btn" id="copyBtn" type="button">Copy</button>
       </div>
     </details>
 
-    <div class="status" id="status">
-      <div id="statusIcon"><div class="spinner"></div></div>
-      <div class="status-text" id="statusText">Waiting for you to run the link step...</div>
+    <div class="status" id="fb-status">
+      <div id="fbIcon"><div class="spinner"></div></div>
+      <div class="st-txt" id="fbText">Waiting for you to run the link step...</div>
     </div>
   </div>
 
@@ -182,125 +205,187 @@
 
 <script>
 (function () {
-  var params = new URLSearchParams(location.search);
-  var state = params.get("state");
+  var state = new URLSearchParams(location.search).get("state");
   if (!state) {
     document.getElementById("state-warning").style.display = "block";
     return;
   }
-  document.getElementById("main").style.display = "block";
 
   var endpoint = location.origin + "/api/link";
+  var pollTimer = null;
+  var done = false;
+
+  // ── shared helpers ────────────────────────────────────────────────────────
+
+  function showStatus(boxId, iconId, textId, kind, html) {
+    var box  = document.getElementById(boxId);
+    var ico  = document.getElementById(iconId);
+    var txt  = document.getElementById(textId);
+    box.className = "status show " + kind;
+    txt.innerHTML = html;
+    if (kind === "wait") ico.innerHTML = '<div class="spinner"></div>';
+    if (kind === "ok")   ico.innerHTML = '<div class="ico-ok"></div>';
+    if (kind === "bad")  ico.innerHTML = '<div class="ico-err"></div>';
+  }
+
+  function finish(ok, msg) {
+    if (done) return;
+    done = true;
+    clearInterval(pollTimer);
+
+    if (ok) {
+      // Extension path
+      showStatus("ext-status","extIcon","extText","ok",
+        "<b>Linked!</b> Auto-quest is starting — go back to Discord.");
+      document.getElementById("extLinkBtn") &&
+        (document.getElementById("extLinkBtn").disabled = true);
+      // Fallback path
+      showStatus("fb-status","fbIcon","fbText","ok",
+        "<b>Linked!</b> Auto-quest is starting — go back to Discord.");
+      setStep(3);
+    } else {
+      showStatus("ext-status","extIcon","extText","bad",
+        "Failed: <b>" + (msg||"unknown") + "</b>. Run <code>/link</code> again.");
+      showStatus("fb-status","fbIcon","fbText","bad",
+        "Failed: <b>" + (msg||"unknown") + "</b>. Run <code>/link</code> again.");
+    }
+  }
+
+  // Server-side status poll — always running regardless of path
+  function startPoll() {
+    pollTimer = setInterval(function () {
+      fetch(location.origin + "/api/link?peek=" + encodeURIComponent(state))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || done) return;
+          if (d.status === "ok")    finish(true);
+          else if (d.status === "error") finish(false, d.error);
+        })
+        .catch(function () {});
+    }, 2500);
+    // immediate check
+    fetch(location.origin + "/api/link?peek=" + encodeURIComponent(state))
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){if(d&&d.status==="ok")finish(true);})
+      .catch(function(){});
+  }
+
+  // ── fallback step indicator ───────────────────────────────────────────────
 
   function setStep(n) {
-    var dots = [null, document.getElementById("s1"), document.getElementById("s2"), document.getElementById("s3")];
-    var bars = [null, document.getElementById("b1"), document.getElementById("b2")];
     for (var i = 1; i <= 3; i++) {
-      dots[i].classList.remove("active", "done");
-      if (i < n) dots[i].classList.add("done");
-      else if (i === n) dots[i].classList.add("active");
+      var d = document.getElementById("s" + i);
+      if (!d) continue;
+      d.classList.remove("active","done");
+      if (i < n) d.classList.add("done");
+      else if (i === n) d.classList.add("active");
     }
-    if (n >= 2) bars[1].style.width = "100%";
-    if (n >= 3) bars[2].style.width = "100%";
+    if (n >= 2) { var b1 = document.getElementById("b1"); if(b1) b1.style.width="100%"; }
+    if (n >= 3) { var b2 = document.getElementById("b2"); if(b2) b2.style.width="100%"; }
   }
 
-  function showStatus(kind, html) {
-    var box = document.getElementById("status");
-    var icon = document.getElementById("statusIcon");
-    var text = document.getElementById("statusText");
-    box.className = "status show " + kind;
-    text.innerHTML = html;
-    if (kind === "wait") icon.innerHTML = '<div class="spinner"></div>';
-    if (kind === "ok") icon.innerHTML = '<div class="check"></div>';
-    if (kind === "bad") icon.innerHTML = '<div class="cross"></div>';
-  }
+  // ── bookmarklet payload (unchanged from original) ─────────────────────────
 
-  document.getElementById("copyBtn").addEventListener("click", function () {
-    var ta = document.getElementById("script");
-    ta.select();
-    navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function () {
-      document.execCommand("copy");
-    });
-    this.textContent = "Copied";
-    this.classList.add("copied");
-    var btn = this;
-    setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1600);
-  });
-
-  // Runs ON discord.com (dragged bookmarklet or pasted in that tab's console).
-  // Reuses the same webpackChunkdiscord_app probe the reference extension uses
-  // to find QuestsStore/api, pointed at the auth module instead, to pull the
-  // real session token — then POSTs it here.
-  //
-  // If Discord ships a client update that changes module shapes, the predicate
-  // below (`typeof m.getToken === "function"`) is the one line to fix: open
-  // devtools on discord.com, search the webpack modules for whatever now
-  // exposes getToken(), and swap the check.
   var payload = (
     "(function(){" +
       "try{" +
-        "if(typeof window.webpackChunkdiscord_app==='undefined'){alert('Open discord.com/app first, then run this.');return;}" +
+        "if(typeof window.webpackChunkdiscord_app==='undefined'){alert('Open discord.com/app first.');return;}" +
         "var req=window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);" +
         "window.webpackChunkdiscord_app.pop();" +
-        "var tokenMod=null;" +
+        "var mod=null;" +
         "for(var k in req.c){" +
           "var m=req.c[k]&&req.c[k].exports;" +
           "if(!m)continue;" +
-          "var cand=[m,m.A,m.Ay,m.ZP,m.default].filter(Boolean);" +
-          "for(var i=0;i<cand.length;i++){" +
-            "if(typeof cand[i].getToken==='function'){tokenMod=cand[i];break;}" +
+          "var cands=[m,m.A,m.Ay,m.ZP,m.default].filter(Boolean);" +
+          "for(var i=0;i<cands.length;i++){" +
+            "if(typeof cands[i].getToken==='function'){mod=cands[i];break;}" +
           "}" +
-          "if(tokenMod)break;" +
+          "if(mod)break;" +
         "}" +
-        "if(!tokenMod){alert('Could not find the auth module — Discord may have changed something. Tell the bot owner.');return;}" +
-        "var token=tokenMod.getToken();" +
-        "if(!token){alert('Got no token back — are you logged in?');return;}" +
-        "fetch(" + JSON.stringify(endpoint) + ",{" +
-          "method:'POST'," +
-          "headers:{'Content-Type':'application/json'}," +
-          "body:JSON.stringify({state:" + JSON.stringify(state) + ",token:token})" +
-        "}).then(function(r){return r.json();}).then(function(d){" +
-          "if(d&&d.ok){alert('Linked! Go back to Discord — auto-quest starts in a few seconds.');}" +
-          "else{alert('Link failed: '+(d&&d.error||'unknown error')+'. Run /link again for a fresh session.');}" +
-        "}).catch(function(e){alert('Request failed: '+e);});" +
+        "if(!mod){alert('Could not find auth module. Tell the bot owner.');return;}" +
+        "var t=mod.getToken();" +
+        "if(!t){alert('No token — are you logged in?');return;}" +
+        "fetch(" + JSON.stringify(endpoint) + ",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:" + JSON.stringify(state) + ",token:t})})" +
+          ".then(function(r){return r.json();})" +
+          ".then(function(d){if(d&&d.ok){alert('Linked! Go back to Discord.');}else{alert('Failed: '+(d&&d.error||'unknown'));}})" +
+          ".catch(function(e){alert('Error: '+e);});" +
       "}catch(e){alert('Error: '+e);}" +
     "})();"
   );
 
-  document.getElementById("bookmarklet").href = "javascript:" + encodeURIComponent(payload);
-  document.getElementById("script").value = payload;
+  // ── extension detection ───────────────────────────────────────────────────
+  // content_vercel.js (manifest run_at: document_start) sets window.__erzaExtension
+  // before this inline script runs. If it's there, we're good. If not, give it
+  // 200ms then fall back — covers any timing edge cases.
 
-  // This tab can't see the result of the bookmarklet running in the
-  // discord.com tab directly (cross-tab, no shared JS context) — instead it
-  // polls api/link.py's status key for the same state, which the bookmarklet's
-  // own POST updates server-side, to drive this status card.
-  setStep(1);
-  var polling = false;
-  function pollOnce() {
-    if (polling) return;
-    polling = true;
-    fetch(location.origin + "/api/link?peek=" + encodeURIComponent(state))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        polling = false;
-        if (!d) return;
-        if (d.status === "ok") {
-          setStep(3);
-          showStatus("ok", "<b>Linked.</b> Go back to Discord — auto-quest starts in a few seconds.");
-          clearInterval(timer);
-        } else if (d.status === "error") {
-          setStep(2);
-          showStatus("bad", "Link failed: <b>" + (d.error || "unknown error") + "</b>. Run <code>/link</code> again for a fresh session.");
-          clearInterval(timer);
-        } else {
-          setStep(1);
-          showStatus("wait", "Waiting for you to run the link step...");
-        }
-      })
-      .catch(function () { polling = false; });
+  function init(hasExtension) {
+
+  if (hasExtension) {  // ← this is now inside init(hasExtension)
+    // ── EXTENSION FLOW ──────────────────────────────────────────────────────
+    document.getElementById("ext-path").style.display = "block";
+    startPoll();
+
+    document.getElementById("extLinkBtn").addEventListener("click", function () {
+      var btn = this;
+      btn.disabled = true;
+      showStatus("ext-status","extIcon","extText","wait",
+        "Connecting — make sure you're on <b>discord.com</b> and logged in...");
+
+      // Tell the extension's content script (running on discord.com) to link.
+      // We do this by writing the job to localStorage with a known key —
+      // the content.js polls chrome.storage, but link.html can't write there.
+      // So instead: content.js on this page (link.html) writes directly to
+      // the api/link endpoint on behalf of the page by grabbing the token
+      // from the user's discord.com tab via the extension's cross-tab messaging.
+      //
+      // content.js running on THIS page (erzaautoquest.vercel.app) sends a
+      // custom event that the background service worker picks up, then the
+      // background SW messages the discord.com content.js tab.
+      window.dispatchEvent(new CustomEvent("erza:link_request", {
+        detail: { state: state, endpoint: endpoint }
+      }));
+    });
+
+    // Listen for result from content.js injected on this page
+    window.addEventListener("erza:link_result", function (e) {
+      if (e.detail.ok) finish(true);
+      else finish(false, e.detail.error);
+    });
+
+  } else {
+    // ── FALLBACK FLOW ───────────────────────────────────────────────────────
+    document.getElementById("fallback-path").style.display = "block";
+    startPoll();
+    setStep(1);
+    showStatus("fb-status","fbIcon","fbText","wait","Waiting for you to run the link step...");
+
+    document.getElementById("bookmarklet").href = "javascript:" + encodeURIComponent(payload);
+    document.getElementById("script").value = payload;
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      var ta = document.getElementById("script");
+      ta.select();
+      navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(function(){});
+      this.textContent = "Copied"; this.classList.add("copied");
+      var b = this;
+      setTimeout(function(){ b.textContent="Copy"; b.classList.remove("copied"); }, 1600);
+    });
   }
-  var timer = setInterval(pollOnce, 2500);
-  pollOnce();
+  } // end init()
+
+  // content_vercel.js runs at document_start so __erzaExtension is set before
+  // DOMContentLoaded. Check now; if missing wait up to 300ms then fall back.
+  if (typeof window.__erzaExtension !== "undefined") {
+    init(true);
+  } else {
+    var _extCheck = setTimeout(function () {
+      init(false);
+    }, 300);
+    window.addEventListener("erza:extension_ready", function () {
+      clearTimeout(_extCheck);
+      init(true);
+    }, { once: true });
+  }
+
 })();
 </script>
 </body>
