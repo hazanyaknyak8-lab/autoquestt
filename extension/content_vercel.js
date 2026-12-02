@@ -1,63 +1,59 @@
-// content_vercel.js — erzaautoquest.vercel.app — document_start
+// content_vercel.js — runs on erzaautoquest.vercel.app at document_start
+// Signals to link.html that the extension is present, then handles link requests
 
 window.__erzaExtension = true;
-window.dispatchEvent(new CustomEvent('erza:extension_ready'));
-document.addEventListener('DOMContentLoaded', function () {
-  window.dispatchEvent(new CustomEvent('erza:extension_ready'));
-}, { once: true });
 
-window.addEventListener('erza:link_request', async function (e) {
+function fireReady() {
+  window.dispatchEvent(new CustomEvent('erza:extension_ready'));
+}
+fireReady();
+document.addEventListener('DOMContentLoaded', fireReady, { once: true });
+
+// link.html dispatches this when user clicks Link button
+window.addEventListener('erza:link_request', async function(e) {
   var state    = e.detail.state;
   var endpoint = e.detail.endpoint;
 
   function step(n, title, desc) {
-    window.dispatchEvent(new CustomEvent('erza:link_step', { detail: { step: n, title: title, desc: desc } }));
+    window.dispatchEvent(new CustomEvent('erza:link_step', {
+      detail: { step: n, title: title, desc: desc }
+    }));
+  }
+
+  function result(ok, error) {
+    window.dispatchEvent(new CustomEvent('erza:link_result', {
+      detail: { ok: ok, error: error || '' }
+    }));
   }
 
   try {
-    step(1, 'Opening Discord...', '');
+    step(1, 'Finding Discord tab...', '');
 
-    var result = await chrome.runtime.sendMessage({
-      type: 'link_request',
-      state: state,
-      endpoint: endpoint,
-    });
+    // Ask background to get token from Discord tab
+    var res = await chrome.runtime.sendMessage({ type: 'LINK_REQUEST', state: state });
 
-    if (!result || !result.ok) {
-      window.dispatchEvent(new CustomEvent('erza:link_result', {
-        detail: { ok: false, error: (result && result.error) || 'extension_error' },
-      }));
+    if (!res || !res.ok) {
+      result(false, (res && res.error) || 'Could not get token from Discord');
       return;
     }
 
-    step(2, 'Got token', 'Sending to server...');
+    step(2, 'Got token, linking...', '');
 
-    // fetch happens HERE on vercel origin — no Discord CSP issue
+    // POST from vercel origin — no CSP issue
     var r = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state: state, token: result.token }),
+      body: JSON.stringify({ state: state, token: res.token }),
     });
     var data = await r.json();
 
     if (data.ok) {
-      chrome.runtime.sendMessage({ type: 'linked_ok' });
       step(3, 'Linked!', '');
-      window.dispatchEvent(new CustomEvent('erza:link_result', { detail: { ok: true } }));
+      result(true);
     } else {
-      window.dispatchEvent(new CustomEvent('erza:link_result', {
-        detail: { ok: false, error: data.error || 'server_error' },
-      }));
+      result(false, data.error || 'server_error');
     }
-  } catch (err) {
-    window.dispatchEvent(new CustomEvent('erza:link_result', {
-      detail: { ok: false, error: err.message },
-    }));
-  }
-});
-
-chrome.runtime.onMessage.addListener(function (msg) {
-  if (msg.type === 'linked_ok') {
-    window.dispatchEvent(new CustomEvent('erza:link_result', { detail: { ok: true } }));
+  } catch(err) {
+    result(false, err.message);
   }
 });
