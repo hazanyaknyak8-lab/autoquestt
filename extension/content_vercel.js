@@ -1,4 +1,4 @@
-// content_vercel.js — runs on erzaautoquest.vercel.app/link.html at document_start
+// content_vercel.js — erzaautoquest.vercel.app — document_start
 
 window.__erzaExtension = true;
 window.dispatchEvent(new CustomEvent('erza:extension_ready'));
@@ -6,32 +6,43 @@ document.addEventListener('DOMContentLoaded', function () {
   window.dispatchEvent(new CustomEvent('erza:extension_ready'));
 }, { once: true });
 
-// link.html fires erza:link_request → we ask the background SW for the token
-// → SW → content.js on discord.com grabs token → SW sends it back here
-// → we fire erza:link_result with the token so link.html can POST to /api/link
 window.addEventListener('erza:link_request', async function (e) {
-  const { state, endpoint } = e.detail;
+  var state    = e.detail.state;
+  var endpoint = e.detail.endpoint;
+
+  function step(n, title, desc) {
+    window.dispatchEvent(new CustomEvent('erza:link_step', { detail: { step: n, title: title, desc: desc } }));
+  }
+
   try {
-    const result = await chrome.runtime.sendMessage({
+    step(1, 'Opening Discord...', '');
+
+    var result = await chrome.runtime.sendMessage({
       type: 'link_request',
-      state,
-      endpoint,
+      state: state,
+      endpoint: endpoint,
     });
 
-    if (!result.ok) {
-      window.dispatchEvent(new CustomEvent('erza:link_result', { detail: result }));
+    if (!result || !result.ok) {
+      window.dispatchEvent(new CustomEvent('erza:link_result', {
+        detail: { ok: false, error: (result && result.error) || 'extension_error' },
+      }));
       return;
     }
 
-    // We have the token — do the fetch HERE (same origin as link.html, no CSP)
-    const r = await fetch(endpoint, {
+    step(2, 'Got token', 'Sending to server...');
+
+    // fetch happens HERE on vercel origin — no Discord CSP issue
+    var r = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state, token: result.token }),
+      body: JSON.stringify({ state: state, token: result.token }),
     });
-    const data = await r.json();
+    var data = await r.json();
+
     if (data.ok) {
       chrome.runtime.sendMessage({ type: 'linked_ok' });
+      step(3, 'Linked!', '');
       window.dispatchEvent(new CustomEvent('erza:link_result', { detail: { ok: true } }));
     } else {
       window.dispatchEvent(new CustomEvent('erza:link_result', {
