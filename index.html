@@ -122,6 +122,14 @@ footer{text-align:center;font-size:12px;color:var(--low);margin-top:48px;line-he
     <div style="position:relative"><canvas id="chart"></canvas><div id="tip"></div></div>
   </div>
 
+  <div id="myquests-section" style="display:none">
+    <h2 class="sec rv">Your Quests</h2>
+    <div class="panel rv" style="margin-top:0">
+      <h3>Tracked for your linked account</h3><div class="sub">Written by the bot each loop tick — can lag up to ~1 min behind Discord</div>
+      <div class="fb" id="myquests-list"><div class="empty">Loading…</div></div>
+    </div>
+  </div>
+
   <h2 class="sec rv" id="how">How it works</h2>
   <div class="steps">
     <div class="step rv"><div class="num">1</div><b>Link</b><span>Run <code class="cmd">/link</code> in Discord and approve on the official login page.</span></div>
@@ -199,6 +207,48 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerleave',()=>{hover=-1;tip.style.opacity=0;draw()});
 addEventListener('resize',draw);
 
+// dashboard session — set once by api/callback.py as ?s=, then kept in
+// localStorage so reloads/bookmarks still show "your" quests.
+const SESSION_KEY='aq_session';
+(function initSession(){
+  const params=new URLSearchParams(location.search);
+  const s=params.get('s');
+  if(s){
+    localStorage.setItem(SESSION_KEY,s);
+    history.replaceState({},'',location.pathname+location.hash); // don't leave the token in the address bar
+  }
+})();
+
+const QUEST_STATE_COLOR={claimed:'var(--ok)',ready:'var(--ok)',running:'var(--warn)',queued:'var(--mid)',waiting:'var(--low)',manual:'var(--low)'};
+
+async function loadMyQuests(){
+  const section=$('myquests-section');
+  const session=localStorage.getItem(SESSION_KEY);
+  if(!session){section.style.display='none';return}
+  section.style.display='';
+  try{
+    const d=await (await fetch('/api/quests?s='+encodeURIComponent(session))).json();
+    if(d.error==='not_linked'){
+      localStorage.removeItem(SESSION_KEY);
+      $('myquests-list').innerHTML='<div class="empty">Session expired. Run <code class="cmd">/link</code> again in Discord.</div>';
+      return;
+    }
+    if(d.error)throw 0;
+    const list=d.quests||[];
+    $('myquests-list').innerHTML=list.length?list.map(q=>`
+      <div class="fbi">
+        <div class="fbt">
+          <span class="fbu">${esc(q.name||'Quest')}</span>
+          <span class="fbm" style="color:${QUEST_STATE_COLOR[q.state]||'var(--mid)'}">${esc(q.state_text||'')}</span>
+        </div>
+        <div class="fbx">${esc(q.type_label||'')}${q.total?' · '+esc(q.amount||'')+' · '+(q.pct||0)+'%':''}</div>
+      </div>
+    `).join(''):'<div class="empty">No quests tracked yet — run <code class="cmd">/start</code> in Discord.</div>';
+  }catch(e){
+    $('myquests-list').innerHTML='<div class="empty">Could not load your quests.</div>';
+  }
+}
+
 // data
 let chartDrawn=false;
 async function loadStats(){
@@ -223,7 +273,7 @@ async function loadFeedback(){
     $('feedback-list').innerHTML=d.recent.length?d.recent.map((f,i)=>`<div class="fbi" style="animation-delay:${i*70}ms"><div class="fbt"><span class="fbu">${esc(f.username||'unknown')}<span class="stars">${stars(f.rating)}</span></span><span class="fbm">${timeAgo(f.ts)}</span></div><div class="fbx">${esc(f.text||'')}</div></div>`).join(''):'<div class="empty">No feedback yet. Be the first with <code class="cmd">/feedback</code>.</div>';
   }catch(e){$('feedback-list').innerHTML='<div class="empty">Couldn\'t load feedback.</div>'}
 }
-const refresh=()=>{loadStats();loadFeedback()};
+const refresh=()=>{loadStats();loadFeedback();loadMyQuests()};
 refresh();setInterval(refresh,30000);
 </script>
 </body>
