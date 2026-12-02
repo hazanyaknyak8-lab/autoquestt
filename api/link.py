@@ -82,11 +82,43 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        """GET /api/link?peek=<state> — polled by link.html (same origin, no
-        CORS needed) to show real-time status instead of relying on the
-        bookmarklet's alert() which fires in the other (discord.com) tab."""
+        """
+        Two modes:
+          GET /api/link?peek=<state>          — polled by link.html for status
+          GET /api/link?state=<s>&token=<t>   — no-cors GET from Discord console
+                                                (sendBeacon fallback; response
+                                                 body is unreadable by caller but
+                                                 the write still happens)
+        """
         from urllib.parse import urlparse, parse_qs
         qs = parse_qs(urlparse(self.path).query)
+
+        # --- no-cors token delivery from Discord console ---
+        state_param = (qs.get("state", [""])[0] or "").strip()
+        token_param = (qs.get("token", [""])[0] or "").strip()
+        if state_param and token_param:
+            if not (UPSTASH_URL and UPSTASH_TOKEN):
+                return self._send(500, {"error": "storage_not_configured"})
+            try:
+                uid = _upstash("GETDEL", f"oauth:state:{state_param}")
+            except Exception as e:
+                print(f"[link] no-cors state lookup failed: {e}")
+                return self._send(502, {"error": "storage_error"})
+            if not uid:
+                _set_status(state_param, "error:session_expired")
+                return self._send(400, {"error": "session_expired"})
+            try:
+                _upstash("SET", f"oauth:done:{uid}",
+                         json.dumps({"token": token_param}),
+                         "EX", str(DONE_TTL))
+            except Exception as e:
+                print(f"[link] no-cors write failed uid={uid}: {e}")
+                _set_status(state_param, "error:storage_error")
+                return self._send(502, {"error": "storage_error"})
+            _set_status(state_param, "ok")
+            return self._send(200, {"ok": True})
+
+        # --- peek poll from link.html ---
         state = (qs.get("peek", [""])[0] or "").strip()
         if not state:
             return self._send(400, {"error": "missing_state"})
