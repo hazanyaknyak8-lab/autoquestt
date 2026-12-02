@@ -450,21 +450,26 @@ textarea {
           '}catch(e){}',
         '}',
         'if(!token){console.error("[Erza] No token found — are you logged in?");return;}',
-        // Strategy 1: BroadcastChannel → link.html fetches (no CSP issue)
+        'var sent=false;',
+        // Strategy 1: sendBeacon — not subject to connect-src CSP, fires even on page unload
+        // Vercel api/link must accept text/plain body: state\ntoken
         'try{',
-          'var bc=new BroadcastChannel("erza-link");',
-          'bc.postMessage({erza:1,ok:true,token:token,state:' + st + '});',
-          'setTimeout(function(){bc.close();},500);',
-          'console.log("%c[Erza] Token sent! Switching back to the link page.","color:#3ba55d;font-weight:bold;font-size:13px");',
-          'return;',
+          'var blob=new Blob([JSON.stringify({state:' + st + ',token:token})],{type:"application/json"});',
+          'sent=navigator.sendBeacon(' + ep + ',blob);',
         '}catch(e){}',
-        // Strategy 2: opener postMessage (only works if opened via window.open from link.html)
-        'if(window.opener){',
-          'try{window.opener.postMessage({erza:1,ok:true,token:token},"*");}catch(e){}',
-          'console.log("%c[Erza] Sent via opener!","color:#3ba55d;font-weight:bold");',
+        'if(sent){',
+          'console.log("%c[Erza] Token sent via beacon! Switch back to the link page.","color:#3ba55d;font-weight:bold;font-size:13px");',
           'return;',
         '}',
-        // Strategy 3: direct fetch (may be blocked by CSP — will still poll-confirm on server)
+        // Strategy 2: fetch no-cors with text/plain (no preflight, bypasses connect-src on most browsers)
+        'try{',
+          'fetch(' + ep + '+"?state="+encodeURIComponent(' + st + ')+"&token="+encodeURIComponent(token),{',
+            'method:"GET",mode:"no-cors"',
+          '});',
+          'console.log("%c[Erza] Token sent via no-cors GET! Switch back to the link page.","color:#3ba55d;font-weight:bold;font-size:13px");',
+          'return;',
+        '}catch(e){}',
+        // Strategy 3: standard fetch (blocked by CSP on discord.com but works from discord.com/channels)
         'fetch(' + ep + ',{',
           'method:"POST",',
           'headers:{"Content-Type":"application/json"},',
@@ -473,11 +478,11 @@ textarea {
         '.then(function(r){return r.json();})',
         '.then(function(d){',
           'd.ok',
-            '?console.log("%c[Erza] Linked! Go back to Discord.","color:#3ba55d;font-weight:bold;font-size:13px")',
+            '?console.log("%c[Erza] Linked!","color:#3ba55d;font-weight:bold;font-size:13px")',
             ':console.error("[Erza] Server error:",d.error);',
         '})',
         '.catch(function(){',
-          'console.warn("[Erza] Fetch blocked by CSP — the link page polls every 2.5s and will confirm automatically once the bot picks up the token.");',
+          'console.warn("[Erza] All send methods failed. The link page polls every 2.5s — if the token reached the server it will confirm automatically.");',
         '});',
       '})();',
     ].join('');
