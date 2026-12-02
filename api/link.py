@@ -33,7 +33,11 @@ UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
 DONE_TTL = 300  # must match web_server.WATCH_TTL headroom
 STATUS_TTL = 60  # short — link.html only needs this window to pick up the result
 
-ALLOWED_ORIGIN = "https://discord.com"
+DISCORD_ORIGINS = {
+    "https://discord.com",
+    "https://canary.discord.com",
+    "https://ptb.discord.com",
+}
 
 
 def _set_status(state: str, value: str):
@@ -65,9 +69,12 @@ def _upstash(*cmd):
 
 class handler(BaseHTTPRequestHandler):
     def _cors(self):
-        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        origin = self.headers.get("Origin", "")
+        allowed = origin if origin in DISCORD_ORIGINS else list(DISCORD_ORIGINS)[0]
+        self.send_header("Access-Control-Allow-Origin", allowed)
+        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Vary", "Origin")
 
     def do_OPTIONS(self):
         self.send_response(204)
