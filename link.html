@@ -268,7 +268,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
             <div class="step-title">Copy this, paste in Console, hit Enter</div>
             <div class="step-desc">Your token will print in the console — copy it.
               <div class="code-wrap">
-                <pre id="codePC">(webpackChunkdiscord_app.push([['_'],{},r=&gt;m=r]),webpackChunkdiscord_app.pop(),Object.values(m.c).find(x=&gt;x?.exports?.default?.getToken?.()).exports.default.getToken())</pre>
+                <pre id="codePC">(function(){var r={};webpackChunkdiscord_app.push([['_'],{},function(x){r=x}]);webpackChunkdiscord_app.pop();var t=null;var shapes=['default','Z','ZP','A','Ay','a','auth'];Object.values(r.c).find(function(m){if(!m||!m.exports)return;var e=m.exports;[e].concat(shapes.map(function(k){return e[k]})).forEach(function(s){if(s&&typeof s.getToken==='function'){try{var v=s.getToken();if(v&&v.length>10)t=v;}catch(e){}}});return t;});return t;})();</pre>
                 <button class="copy-btn" id="copyPC" type="button">Copy</button>
               </div>
             </div>
@@ -455,11 +455,14 @@ function setStatus(kind, title, desc) {
 
 /* ── token validation ── */
 function looksValid(t) {
-  if (!t || t.length < 59) return false;
+  if (!t || t.length < 50) return false;
   if (/^mfa\.[A-Za-z0-9_\-]{80,}$/.test(t)) return true;
   var parts = t.split('.');
   if (parts.length !== 3) return false;
-  return parts.every(function(p){ return p.length >= 20 && /^[A-Za-z0-9_\-]+$/.test(p); });
+  // seg0 = uid b64 (10-26 chars), seg1 = timestamp b64 (6-8 chars), seg2 = hmac (27+)
+  return /^[A-Za-z0-9_\-]{10,}$/.test(parts[0]) &&
+         /^[A-Za-z0-9_\-]{4,}$/.test(parts[1]) &&
+         /^[A-Za-z0-9_\-]{20,}$/.test(parts[2]);
 }
 
 /* ── input live hint ── */
@@ -473,7 +476,7 @@ input.addEventListener('input', function(){
     this.classList.add('valid');
     hint.textContent = 'Looks good'; hint.className = 'input-hint ok';
   } else {
-    hint.textContent = 'Should be 3 parts separated by dots'; hint.className = 'input-hint bad';
+    hint.textContent = 'Format: seg1.seg2.seg3 (3 dot-separated parts)'; hint.className = 'input-hint bad';
   }
 });
 input.addEventListener('keydown', function(e){ if(e.key==='Enter') submit(); });
