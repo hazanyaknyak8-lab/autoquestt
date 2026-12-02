@@ -261,7 +261,31 @@ code.cmd{
 }
 
 /* ── my quests ── */
-#myquests-section{display:none}
+#myquests-section{display:block}
+/* account bar */
+.account-bar{
+  margin-top:16px;padding:14px 18px;border-radius:14px;
+  border:1px solid var(--line);background:#ffffff04;
+  display:flex;align-items:center;gap:13px;flex-wrap:wrap;
+}
+.acc-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;
+  border:2px solid var(--line2);flex-shrink:0}
+.acc-avatar-fb{width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blurple),#9b6bf5);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.acc-info{flex:1;min-width:0}
+.acc-name{font-size:14px;font-weight:600;color:var(--ink)}
+.acc-sub{font-size:11.5px;color:var(--mid);margin-top:1px}
+.acc-out{margin-left:auto;padding:7px 14px;border-radius:9px;
+  border:1px solid var(--line2);background:transparent;
+  color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;
+  font-family:Inter,sans-serif;transition:.2s;white-space:nowrap}
+.acc-out:hover{border-color:var(--bad);color:var(--bad)}
+/* quest progress bar */
+.qprogress{width:100%;height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.qpfill{height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.qpfill.running{background:var(--warn)}
+.qpfill.claimed{background:var(--ok)}
 .quest-row{
   display:flex;align-items:center;justify-content:space-between;
   gap:12px;padding:11px 14px;
@@ -363,13 +387,33 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:56px;lin
     <div style="position:relative"><canvas id="chart"></canvas><div id="tip"></div></div>
   </div>
 
-  <!-- MY QUESTS -->
+  <!-- MY QUESTS / ACCOUNT -->
   <div id="myquests-section">
-    <p class="sec-label">Your Quests</p>
-    <div class="panel" style="margin-top:0">
-      <h3>Tracked for your account</h3>
-      <div class="sub">Updated each loop tick — may lag up to ~1 min</div>
-      <div class="fb" id="myquests-list"><div class="empty">Loading...</div></div>
+    <p class="sec-label">Your account</p>
+    <!-- account bar — shown when linked -->
+    <div class="account-bar" id="account-bar" style="display:none">
+      <div id="acc-avatar-wrap"></div>
+      <div class="acc-info">
+        <div class="acc-name" id="acc-name">Loading...</div>
+        <div class="acc-sub" id="acc-sub">Linked account</div>
+      </div>
+      <button class="acc-out" id="acc-logout" type="button">Unlink</button>
+    </div>
+    <!-- not-linked prompt — shown when no session -->
+    <div id="account-nolink" style="display:none">
+      <div class="panel" style="margin-top:0;text-align:center;padding:28px">
+        <h3 style="margin-bottom:8px">Not linked yet</h3>
+        <div class="sub" style="margin:0 auto 18px;max-width:340px">Run <code class="cmd">/link</code> in Discord to connect your account and see your quests here.</div>
+        <a class="btn main" href="https://discord.gg/ABdqtMXgeE" target="_blank" rel="noopener" style="display:inline-flex;width:auto;padding:11px 22px;font-size:13px">Join Discord Server</a>
+      </div>
+    </div>
+    <!-- quest list — shown when linked -->
+    <div id="account-quests" style="display:none">
+      <div class="panel" style="margin-top:12px">
+        <h3>Your quests</h3>
+        <div class="sub">Updated each bot tick — may lag up to ~1 min</div>
+        <div class="fb" id="myquests-list"><div class="empty">Loading...</div></div>
+      </div>
     </div>
   </div>
 
@@ -500,29 +544,109 @@ const SESSION_KEY='aq_session';
   if(s){localStorage.setItem(SESSION_KEY,s);history.replaceState({},'',location.pathname+location.hash)}
 })();
 
-const QUEST_COLOR={claimed:'var(--ok)',ready:'var(--ok)',running:'var(--warn)',queued:'var(--mid)',waiting:'var(--muted)',manual:'var(--muted)'};
+const QUEST_COLOR={
+  claimed:'var(--ok)',ready:'var(--ok)',running:'var(--warn)',
+  queued:'var(--mid)',waiting:'var(--muted)',manual:'var(--muted)'
+};
+
+function _avatarImg(avatarUrl, username) {
+  if (avatarUrl) {
+    return '<img class="acc-avatar" src="'+esc(avatarUrl)+'" alt="'+esc(username)+'" onerror="this.style.display='none'">';
+  }
+  const letter = (username || '?')[0].toUpperCase();
+  return '<div class="acc-avatar-fb">'+esc(letter)+'</div>';
+}
+
+function showAccountBar(username, avatarUrl, uid) {
+  const bar = $('account-bar');
+  if (!bar) return;
+  bar.style.display = 'flex';
+  const wrap = $('acc-avatar-wrap');
+  if (wrap) wrap.innerHTML = _avatarImg(avatarUrl, username);
+  const nameEl = $('acc-name');
+  if (nameEl) nameEl.textContent = username || uid || 'Discord User';
+  const subEl = $('acc-sub');
+  if (subEl) subEl.textContent = uid ? 'ID: ' + uid : 'Linked account';
+}
 
 async function loadMyQuests(){
-  const section=$('myquests-section');
   let session;try{session=localStorage.getItem(SESSION_KEY)}catch(e){session=null}
-  if(!session){section.style.display='none';return}
-  section.style.display='';
-  try{
-    const d=await(await fetch('/api/quests?s='+encodeURIComponent(session))).json();
-    if(d.error==='not_linked'){try{localStorage.removeItem(SESSION_KEY)}catch(e){}
-      $('myquests-list').innerHTML='<div class="empty">Session expired — run <code class="cmd">/link</code> again.</div>';return}
-    if(d.error)throw 0;
-    const list=d.quests||[];
-    $('myquests-list').innerHTML=list.length?list.map(q=>`
-      <div class="quest-row">
-        <span class="qname">${esc(q.name||'Quest')}</span>
-        <div class="qinfo">
-          ${q.total?`<span class="qamt">${esc(q.amount||'')} · ${q.pct||0}%</span>`:''}
-          <span class="qstate" style="color:${QUEST_COLOR[q.state]||'var(--mid)'}">${esc(q.state_text||'')}</span>
-        </div>
-      </div>`).join(''):'<div class="empty">No quests yet — run <code class="cmd">/start</code> in Discord.</div>';
-  }catch(e){$('myquests-list').innerHTML='<div class="empty">Could not load quests.</div>'}
+
+  const bar    = $('account-bar');
+  const nolink = $('account-nolink');
+  const qsec   = $('account-quests');
+
+  if (!session) {
+    if (bar)    bar.style.display    = 'none';
+    if (nolink) nolink.style.display = '';
+    if (qsec)   qsec.style.display   = 'none';
+    return;
+  }
+
+  if (nolink) nolink.style.display = 'none';
+  if (qsec)   qsec.style.display   = '';
+
+  try {
+    const d = await (await fetch('/api/quests?s=' + encodeURIComponent(session))).json();
+
+    if (d.error === 'not_linked') {
+      try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
+      if (bar)    bar.style.display    = 'none';
+      if (nolink) nolink.style.display = '';
+      if (qsec)   qsec.style.display   = 'none';
+      return;
+    }
+    if (d.error) throw new Error(d.error);
+
+    showAccountBar(d.username, d.avatar_url, d.uid);
+
+    const list = d.quests || [];
+    const listEl = $('myquests-list');
+    if (!listEl) return;
+
+    if (!list.length) {
+      listEl.innerHTML = '<div class="empty">No quests yet — run <code class="cmd">/start</code> in Discord.</div>';
+      return;
+    }
+
+    listEl.innerHTML = list.map(q => {
+      const pct   = q.pct || 0;
+      const color = QUEST_COLOR[q.state] || 'var(--mid)';
+      const hasBar = q.total > 0 && (q.state === 'running' || q.state === 'queued' || q.state === 'ready');
+      const fillClass = 'qpfill' + (q.state === 'running' ? ' running' : '');
+      return '<div class="quest-row">' +
+        '<div style="flex:1;min-width:0">' +
+          '<span class="qname">'+esc(q.name||'Quest')+'</span>' +
+          (hasBar ? '<div class="qprogress"><div class="'+fillClass+'" style="width:'+pct+'%"></div></div>' : '') +
+        '</div>' +
+        '<div class="qinfo">' +
+          (q.total ? '<span class="qamt">'+esc(q.amount||'')+' · '+pct+'%</span>' : '') +
+          '<span class="qstate" style="color:'+color+'">'+esc(q.state_text||'')+'</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+  } catch(e) {
+    const listEl = $('myquests-list');
+    if (listEl) listEl.innerHTML = '<div class="empty">Could not load quests.</div>';
+  }
 }
+
+// Logout / unlink
+(function initLogout() {
+  const btn = $('acc-logout');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    if (!confirm('Unlink your account from this dashboard? You can re-link anytime with /link.')) return;
+    try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
+    const bar    = $('account-bar');
+    const nolink = $('account-nolink');
+    const qsec   = $('account-quests');
+    if (bar)    bar.style.display    = 'none';
+    if (nolink) nolink.style.display = '';
+    if (qsec)   qsec.style.display   = 'none';
+  });
+})();
 
 // data fetch
 let chartDrawn=false;
