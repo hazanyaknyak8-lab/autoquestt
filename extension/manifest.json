@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Erza Auto Quest Linker",
-  "version": "1.0",
+  "version": "1.1",
   "description": "One-click account linking for Erza Auto Quest. Install once, then /link is fully automatic.",
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": [
     "https://discord.com/*",
     "https://erzaautoquest.vercel.app/*"
