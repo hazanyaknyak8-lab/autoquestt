@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Erza Auto Quest Linker",
-  "version": "1.1",
-  "description": "One-click account linking for Erza Auto Quest. Install once, then /link is fully automatic.",
-  "permissions": ["storage", "tabs", "scripting"],
+  "name": "Erza Auto Quest",
+  "version": "1.2",
+  "description": "One-click account linking for Erza Auto Quest.",
+  "permissions": ["tabs", "scripting", "storage"],
   "host_permissions": [
     "https://discord.com/*",
     "https://erzaautoquest.vercel.app/*"
@@ -14,8 +14,9 @@
   "content_scripts": [
     {
       "matches": ["https://discord.com/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
+      "js": ["content_discord.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
     },
     {
       "matches": ["https://erzaautoquest.vercel.app/*"],
@@ -23,8 +24,13 @@
       "run_at": "document_start"
     }
   ],
+  "icons": {
+    "16":  "icon16.png",
+    "48":  "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "Erza Auto Quest"
+    "default_title": "Erza Auto Quest",
+    "default_icon": "icon48.png"
   }
 }
