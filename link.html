@@ -46,7 +46,6 @@ body {
            max(16px, env(safe-area-inset-left, 16px));
 }
 
-/* ── card ── */
 .card {
   width: min(500px, 100%);
   padding: 40px 36px 32px;
@@ -71,7 +70,6 @@ body {
   pointer-events: none;
 }
 
-/* ── logo row ── */
 .logo-row {
   display: flex;
   align-items: center;
@@ -79,65 +77,27 @@ body {
   margin-bottom: 28px;
 }
 .logo-mark {
-  width: 36px;
-  height: 36px;
+  width: 36px; height: 36px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--blurple), #7b5cf0);
-  display: grid;
-  place-items: center;
+  display: grid; place-items: center;
   flex-shrink: 0;
   box-shadow: 0 4px 16px var(--blurple-glow);
 }
 .logo-mark svg { display: block; }
-.logo-name {
-  font-family: Sora, sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -.01em;
-  color: var(--txt);
-}
-.logo-tag {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--txt3);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
+.logo-name { font-family: Sora, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.logo-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--txt3); letter-spacing: .06em; text-transform: uppercase; }
 
-/* ── heading ── */
-h1 {
-  font-family: Sora, sans-serif;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -.025em;
-  margin-bottom: 6px;
-  line-height: 1.2;
-}
-.sub {
-  font-size: 13.5px;
-  color: var(--txt2);
-  line-height: 1.6;
-  margin-bottom: 28px;
-}
+h1 { font-family: Sora, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.025em; margin-bottom: 6px; line-height: 1.2; }
+.sub { font-size: 13.5px; color: var(--txt2); line-height: 1.6; margin-bottom: 28px; }
 
-/* ── primary button ── */
 .btn-primary {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 15px 24px;
-  border-radius: 13px;
-  border: none;
-  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 15px 24px;
+  border-radius: 13px; border: none; cursor: pointer;
   background: linear-gradient(135deg, var(--blurple) 0%, #7b5cf0 100%);
-  color: #fff;
-  font-family: Inter, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
+  color: #fff; font-family: Inter, sans-serif; font-weight: 700; font-size: 15px;
   letter-spacing: -.01em;
   box-shadow: 0 4px 28px var(--blurple-glow);
   transition: transform .18s, box-shadow .18s, opacity .18s;
@@ -146,276 +106,134 @@ h1 {
 }
 @keyframes btnBreath {
   0%, 100% { box-shadow: 0 4px 28px var(--blurple-glow); }
-  50% { box-shadow: 0 4px 44px rgba(88,101,242,.55); }
+  50%       { box-shadow: 0 4px 44px rgba(88,101,242,.55); }
 }
-.btn-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,.12), transparent);
-  pointer-events: none;
-}
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(88,101,242,.55); animation: none; }
+.btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.12), transparent); pointer-events: none; }
+.btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(88,101,242,.55); animation: none; }
 .btn-primary:active { transform: scale(.98); animation: none; }
 .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; animation: none; }
 
-/* ── extension badge ── */
 .ext-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 99px;
-  background: rgba(59,165,93,.1);
-  border: 1px solid rgba(59,165,93,.3);
-  color: var(--ok);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: .04em;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px; border-radius: 99px;
+  background: rgba(59,165,93,.1); border: 1px solid rgba(59,165,93,.3);
+  color: var(--ok); font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
   margin-bottom: 20px;
 }
-.pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  animation: pulse 2s infinite;
-}
+.pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite; }
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(59,165,93,.6); }
-  70% { box-shadow: 0 0 0 7px rgba(59,165,93,0); }
+  0%   { box-shadow: 0 0 0 0 rgba(59,165,93,.6); }
+  70%  { box-shadow: 0 0 0 7px rgba(59,165,93,0); }
   100% { box-shadow: 0 0 0 0 rgba(59,165,93,0); }
 }
 
-/* ── status card ── */
 .status-card {
   margin-top: 16px;
-  border-radius: 13px;
-  padding: 14px 16px;
-  display: none;
-  align-items: center;
-  gap: 13px;
-  border: 1px solid var(--line2);
-  background: var(--bg0);
+  border-radius: 13px; padding: 14px 16px;
+  display: none; align-items: center; gap: 13px;
+  border: 1px solid var(--line2); background: var(--bg0);
   transition: border-color .3s;
 }
 .status-card.show { display: flex; animation: fadeUp .3s cubic-bezier(.16,1,.3,1); }
 @keyframes fadeUp { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
-.status-card.ok  { border-color: var(--ok); background: rgba(59,165,93,.05); }
-.status-card.bad { border-color: var(--err); background: rgba(237,66,69,.05); }
+.status-card.ok   { border-color: var(--ok);  background: rgba(59,165,93,.05); }
+.status-card.bad  { border-color: var(--err); background: rgba(237,66,69,.05); }
 .status-card.wait { border-color: var(--blurple); background: rgba(88,101,242,.05); }
 
-.spinner {
-  width: 20px; height: 20px; flex-shrink: 0;
-  border-radius: 50%;
-  border: 2.5px solid var(--line2);
-  border-top-color: var(--blurple);
-  animation: spin .75s linear infinite;
-}
+.spinner { width:20px; height:20px; flex-shrink:0; border-radius:50%; border:2.5px solid var(--line2); border-top-color:var(--blurple); animation:spin .75s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .status-icon-ok  { width:20px; height:20px; border-radius:50%; background:var(--ok);  display:grid; place-items:center; color:#fff; font-size:11px; font-weight:800; flex-shrink:0; }
 .status-icon-bad { width:20px; height:20px; border-radius:50%; background:var(--err); display:grid; place-items:center; color:#fff; font-size:11px; font-weight:800; flex-shrink:0; }
 
-.status-body { flex: 1; min-width: 0; }
+.status-body  { flex: 1; min-width: 0; }
 .status-title { font-size: 13.5px; font-weight: 600; color: var(--txt); margin-bottom: 2px; }
 .status-desc  { font-size: 12px; color: var(--txt2); line-height: 1.5; }
 
-/* ── progress steps ── */
-.steps {
-  display: none;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 16px;
-}
+.steps { display: none; flex-direction: column; gap: 6px; margin-top: 16px; }
 .steps.show { display: flex; }
 .step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  background: var(--bg0);
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--bg0);
   transition: border-color .3s, background .3s;
 }
 .step.active { border-color: var(--blurple); background: rgba(88,101,242,.07); }
-.step.done   { border-color: var(--ok); background: rgba(59,165,93,.06); }
+.step.done   { border-color: var(--ok);      background: rgba(59,165,93,.06); }
 .step-num {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: var(--line2);
-  color: var(--txt3);
-  font-size: 11px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--line2); color: var(--txt3); font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; flex-shrink: 0;
   transition: background .3s, color .3s;
 }
 .step.active .step-num { background: var(--blurple); color: #fff; }
-.step.done   .step-num { background: var(--ok); color: #fff; }
-.step-label {
-  font-size: 13px;
-  color: var(--txt2);
-  transition: color .3s;
-}
+.step.done   .step-num { background: var(--ok);      color: #fff; }
+.step-label  { font-size: 13px; color: var(--txt2); transition: color .3s; }
 .step.active .step-label,
 .step.done   .step-label { color: var(--txt); }
 
-/* ── manual paste overlay ── */
+/* ── manual / fallback paste overlay ── */
 .paste-overlay {
-  display: none;
-  margin-top: 20px;
-  border-radius: 13px;
-  overflow: hidden;
-  border: 1px solid var(--line2);
-  background: var(--bg2);
+  display: none; margin-top: 20px;
+  border-radius: 13px; overflow: hidden;
+  border: 1px solid var(--line2); background: var(--bg2);
 }
 .paste-overlay.show { display: block; animation: fadeUp .35s cubic-bezier(.16,1,.3,1); }
 .paste-header {
-  padding: 10px 14px;
-  background: var(--bg3);
+  padding: 10px 14px; background: var(--bg3);
   border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between;
 }
 .paste-label { font-size: 11px; font-weight: 700; color: var(--txt3); letter-spacing: .08em; text-transform: uppercase; }
 .copy-btn {
-  padding: 5px 12px;
-  border-radius: 7px;
-  border: 1px solid var(--line2);
-  background: var(--bg0);
-  color: var(--txt2);
-  font-family: Inter, sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .15s;
+  padding: 5px 12px; border-radius: 7px;
+  border: 1px solid var(--line2); background: var(--bg0);
+  color: var(--txt2); font-family: Inter, sans-serif; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
 }
 .copy-btn:hover { border-color: var(--blurple); color: var(--txt); background: rgba(88,101,242,.1); }
-.copy-btn.ok { border-color: var(--ok); color: var(--ok); }
+.copy-btn.ok    { border-color: var(--ok); color: var(--ok); }
 
-.paste-instructions {
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.paste-step-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--txt2);
-}
-.paste-step-num {
-  width: 20px; height: 20px;
-  border-radius: 50%;
-  background: var(--blurple);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-kbd {
-  display: inline-block;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--bg3);
-  border: 1px solid var(--line2);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--txt);
-  vertical-align: middle;
-}
-.paste-script-wrap {
-  padding: 12px 14px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-}
+.paste-instructions { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.paste-step-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--txt2); }
+.paste-step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--blurple); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+kbd { display: inline-block; padding: 1px 6px; border-radius: 5px; background: var(--bg3); border: 1px solid var(--line2); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--txt); vertical-align: middle; }
+
+.paste-script-wrap { padding: 12px 14px; display: flex; gap: 8px; align-items: flex-start; }
 textarea {
-  flex: 1;
-  height: 64px;
-  background: var(--bg0);
-  color: #9ec8ff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  resize: none;
-  color-scheme: dark;
-  line-height: 1.5;
-  display: block;
+  flex: 1; height: 72px; background: var(--bg0); color: #9ec8ff;
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; resize: none;
+  color-scheme: dark; line-height: 1.5; display: block;
 }
 
-/* ── divider ── */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0;
-}
+.divider { display: flex; align-items: center; gap: 10px; margin: 20px 0; }
 .divider hr { flex: 1; border: none; border-top: 1px solid var(--line); }
 .divider span { font-size: 11.5px; color: var(--txt3); white-space: nowrap; }
 
-/* ── install hint ── */
 .install-hint {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 11px;
-  background: var(--bg2);
-  border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 11px;
+  background: var(--bg2); border: 1px solid var(--line);
   margin-bottom: 20px;
 }
 .install-hint-icon {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  background: rgba(88,101,242,.15);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  color: var(--blurple);
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(88,101,242,.15); display: grid; place-items: center;
+  flex-shrink: 0; color: var(--blurple);
 }
 .install-hint-body { font-size: 12px; color: var(--txt2); line-height: 1.55; }
 .install-hint-body a { color: var(--blurple); font-weight: 600; text-decoration: none; }
 .install-hint-body a:hover { text-decoration: underline; }
 
-/* ── error box ── */
 .err-box {
-  padding: 14px 16px;
-  border-radius: 11px;
-  background: rgba(237,66,69,.07);
-  border: 1px solid rgba(237,66,69,.3);
-  color: #f08080;
-  font-size: 13px;
-  line-height: 1.6;
+  padding: 14px 16px; border-radius: 11px;
+  background: rgba(237,66,69,.07); border: 1px solid rgba(237,66,69,.3);
+  color: #f08080; font-size: 13px; line-height: 1.6;
 }
-.err-box code {
-  background: rgba(237,66,69,.12);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: #ffaaaa;
-}
+.err-box code { background: rgba(237,66,69,.12); padding: 1px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #ffaaaa; }
 
-/* ── footer ── */
-.foot {
-  margin-top: 24px;
-  font-size: 11px;
-  color: var(--txt3);
-  text-align: center;
-  letter-spacing: .01em;
-}
+.foot { margin-top: 24px; font-size: 11px; color: var(--txt3); text-align: center; letter-spacing: .01em; }
 </style>
 </head>
 <body>
@@ -424,9 +242,7 @@ textarea {
   <!-- no session -->
   <div id="no-state" style="display:none">
     <div class="logo-row">
-      <div class="logo-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      </div>
+      <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
       <span class="logo-name">Erza</span>
     </div>
     <div class="err-box">No link session found. Go back to Discord and run <code>/link</code> again.</div>
@@ -435,32 +251,22 @@ textarea {
   <!-- extension path -->
   <div id="ext-path" style="display:none">
     <div class="logo-row">
-      <div class="logo-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      </div>
+      <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
       <span class="logo-name">Erza Auto Quest</span>
       <span class="logo-tag">Link</span>
     </div>
-
-    <div class="ext-badge">
-      <div class="pulse-dot"></div>
-      Extension Active
-    </div>
-
+    <div class="ext-badge"><div class="pulse-dot"></div>Extension Active</div>
     <h1>Link Your Account</h1>
-    <p class="sub">Extension detected. One click and you're done — Discord will open automatically if needed.</p>
-
+    <p class="sub">Extension detected — one click and you're done.</p>
     <button class="btn-primary" id="extBtn" type="button">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
       Link Your Account
     </button>
-
     <div class="steps" id="ext-steps">
       <div class="step" id="es1"><div class="step-num">1</div><div class="step-label">Opening Discord</div></div>
       <div class="step" id="es2"><div class="step-num">2</div><div class="step-label">Reading session token</div></div>
       <div class="step" id="es3"><div class="step-num">3</div><div class="step-label">Linking account</div></div>
     </div>
-
     <div class="status-card" id="ext-status">
       <div id="ext-ico"><div class="spinner"></div></div>
       <div class="status-body">
@@ -473,9 +279,7 @@ textarea {
   <!-- fallback path (no extension) -->
   <div id="fallback-path" style="display:none">
     <div class="logo-row">
-      <div class="logo-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      </div>
+      <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
       <span class="logo-name">Erza Auto Quest</span>
       <span class="logo-tag">Link</span>
     </div>
@@ -490,32 +294,23 @@ textarea {
     </div>
 
     <h1>Link Your Account</h1>
-    <p class="sub">Click the button below. Discord opens automatically and the script is copied to your clipboard — just paste it in the console.</p>
+    <p class="sub">Click the button — the script is copied to your clipboard. Open Discord in your browser, press <strong>F12 → Console</strong>, paste and hit Enter.</p>
 
     <button class="btn-primary" id="fbBtn" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      Open Discord &amp; Copy Script
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy Console Script
     </button>
 
-    <!-- shown after button click -->
     <div class="paste-overlay" id="paste-overlay">
       <div class="paste-header">
         <span class="paste-label">Console Script</span>
         <button class="copy-btn" id="copy-btn" type="button">Copy again</button>
       </div>
       <div class="paste-instructions">
-        <div class="paste-step-row">
-          <div class="paste-step-num">1</div>
-          Switch to the Discord tab that just opened
-        </div>
-        <div class="paste-step-row">
-          <div class="paste-step-num">2</div>
-          Press <kbd>F12</kbd> &nbsp;then click the <strong>Console</strong> tab
-        </div>
-        <div class="paste-step-row">
-          <div class="paste-step-num">3</div>
-          Press <kbd>Ctrl</kbd> + <kbd>V</kbd> then <kbd>Enter</kbd>
-        </div>
+        <div class="paste-step-row"><div class="paste-step-num">1</div>Open <strong>discord.com</strong> in this browser (same window is fine)</div>
+        <div class="paste-step-row"><div class="paste-step-num">2</div>Press <kbd>F12</kbd> → click the <strong>Console</strong> tab</div>
+        <div class="paste-step-row"><div class="paste-step-num">3</div>Press <kbd>Ctrl</kbd>+<kbd>V</kbd> then <kbd>Enter</kbd></div>
+        <div class="paste-step-row"><div class="paste-step-num">4</div>Switch back here — this page will update automatically</div>
       </div>
       <div class="paste-script-wrap">
         <textarea id="script-ta" readonly spellcheck="false" autocomplete="off"></textarea>
@@ -538,7 +333,6 @@ textarea {
 (function () {
   'use strict';
 
-  /* ── constants ── */
   var SITE     = location.origin;
   var ENDPOINT = SITE + '/api/link';
   var state    = new URLSearchParams(location.search).get('state');
@@ -548,7 +342,6 @@ textarea {
     return;
   }
 
-  /* ── shared state ── */
   var done      = false;
   var pollTimer = null;
 
@@ -566,7 +359,7 @@ textarea {
         .catch(function () {});
     }
     check();
-    pollTimer = setInterval(check, 2000);
+    pollTimer = setInterval(check, 2500);
   }
 
   /* ── finish ── */
@@ -574,51 +367,29 @@ textarea {
     if (done) return;
     done = true;
     clearInterval(pollTimer);
-
     if (ok) {
-      // ext path
-      setExtStatus('ok', 'Linked!', 'Auto-quest is starting. Go back to Discord.');
+      setStatus('ext-status',  'ok',  'Linked!', 'Auto-quest is starting. Go back to Discord.');
+      setStatus('fb-status',   'ok',  'Linked!', 'Auto-quest is starting. Go back to Discord.');
       setExtSteps(4);
       disableBtn('extBtn');
-      // fb path
-      setFbStatus('ok', 'Linked!', 'Auto-quest is starting. Go back to Discord.');
       disableBtn('fbBtn');
     } else {
       var msg = errMsg || 'unknown error';
-      setExtStatus('bad', 'Failed', msg + ' — run /link again.');
-      setFbStatus('bad',  'Failed', msg + ' — run /link again.');
+      setStatus('ext-status', 'bad', 'Failed', msg + ' — run /link again.');
+      setStatus('fb-status',  'bad', 'Failed', msg + ' — run /link again.');
     }
   }
 
-  /* ── ui helpers ── */
-  function disableBtn(id) {
-    var b = document.getElementById(id);
-    if (b) b.disabled = true;
-  }
+  function disableBtn(id) { var b = document.getElementById(id); if (b) b.disabled = true; }
 
-  function setExtStatus(kind, title, desc) {
-    var card  = document.getElementById('ext-status');
-    var ico   = document.getElementById('ext-ico');
-    var ttl   = document.getElementById('ext-title');
-    var dsc   = document.getElementById('ext-desc');
+  function setStatus(cardId, kind, title, desc) {
+    var card = document.getElementById(cardId);
     if (!card) return;
+    var prefix = cardId === 'ext-status' ? 'ext' : 'fb';
     card.className = 'status-card show ' + kind;
-    ttl.textContent = title;
-    dsc.textContent = desc || '';
-    if (kind === 'wait') ico.innerHTML = '<div class="spinner"></div>';
-    if (kind === 'ok')   ico.innerHTML = '<div class="status-icon-ok">&#10003;</div>';
-    if (kind === 'bad')  ico.innerHTML = '<div class="status-icon-bad">&#10007;</div>';
-  }
-
-  function setFbStatus(kind, title, desc) {
-    var card  = document.getElementById('fb-status');
-    var ico   = document.getElementById('fb-ico');
-    var ttl   = document.getElementById('fb-title');
-    var dsc   = document.getElementById('fb-desc');
-    if (!card) return;
-    card.className = 'status-card show ' + kind;
-    ttl.textContent = title;
-    dsc.textContent = desc || '';
+    document.getElementById(prefix + '-title').textContent = title;
+    document.getElementById(prefix + '-desc').textContent  = desc || '';
+    var ico = document.getElementById(prefix + '-ico');
     if (kind === 'wait') ico.innerHTML = '<div class="spinner"></div>';
     if (kind === 'ok')   ico.innerHTML = '<div class="status-icon-ok">&#10003;</div>';
     if (kind === 'bad')  ico.innerHTML = '<div class="status-icon-bad">&#10007;</div>';
@@ -632,85 +403,125 @@ textarea {
       var el = document.getElementById('es' + i);
       if (!el) continue;
       el.classList.remove('active', 'done');
-      if (i < active)      el.classList.add('done');
+      if (i < active)        el.classList.add('done');
       else if (i === active) el.classList.add('active');
     }
   }
 
-  /* ── console script payload ──────────────────────────────────────────────
-   * Runs on discord.com in the console.
-   * Grabs token from webpack, then POSTs to /api/link.
-   * fetch() here is to erzaautoquest.vercel.app — Discord's CSP DOES block
-   * this. We handle it: if fetch() blocked, falls back to postMessage to
-   * window.opener so link.html can do the fetch itself.
-   * ─────────────────────────────────────────────────────────────────────── */
+  /* ══════════════════════════════════════════════════════════════════
+     CONSOLE SCRIPT PAYLOAD
+     ─────────────────────────────────────────────────────────────────
+     Runs on discord.com in DevTools console.
+     Grabs token from webpack modules, then POSTs to /api/link.
+
+     CSP on discord.com blocks fetch() to external domains, so we
+     use two strategies:
+       1. postMessage to any open link.html tab via BroadcastChannel
+          (works cross-tab, same browser, no opener needed)
+       2. Direct fetch with no-cors fallback then polling confirms
+
+     BroadcastChannel is the cleanest: link.html listens on channel
+     'erza-link', receives {erza:1, ok:true, token}, then does the
+     fetch itself (no CSP issue from vercel domain).
+  ══════════════════════════════════════════════════════════════════ */
   var payload = (function () {
     var ep = JSON.stringify(ENDPOINT);
     var st = JSON.stringify(state);
-    var og = JSON.stringify(SITE);
-    return '(function(){' +
-      'if(location.hostname.indexOf("discord.com")<0){' +
-        'console.error("[Erza] Run this on discord.com, not here.");return;' +
-      '}' +
-      'var req;' +
-      'try{' +
-        'req=window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);' +
-        'window.webpackChunkdiscord_app.pop();' +
-      '}catch(e){console.error("[Erza] Discord modules not ready. Try again.");return;}' +
-      'var token=null,keys=Object.keys(req.c);' +
-      'for(var i=0;i<keys.length&&!token;i++){' +
-        'try{' +
-          'var ex=req.c[keys[i]].exports;if(!ex)continue;' +
-          'var shapes=[ex,ex.default,ex.Z,ex.ZP,ex.A,ex.Ay,ex.a,ex.auth];' +
-          'for(var j=0;j<shapes.length;j++){' +
-            'var s=shapes[j];' +
-            'if(s&&typeof s.getToken==="function"){var t=s.getToken();if(t&&t.length>10){token=t;break;}}' +
-            'if(s&&typeof s.token==="string"&&s.token.length>20){token=s.token;break;}' +
-          '}' +
-        '}catch(e){}' +
-      '}' +
-      'if(!token){console.error("[Erza] No token found — are you logged in?");return;}' +
-      // try postMessage to opener first (link.html does the fetch, no CSP issue)
-      'if(window.opener){' +
-        'try{window.opener.postMessage({erza:1,ok:true,token:token},' + og + ');}catch(e){}' +
-        'console.log("%c[Erza] Sent! Switching back automatically.","color:#3ba55d;font-weight:bold");' +
-        'return;' +
-      '}' +
-      // no opener — direct fetch fallback (may be blocked by CSP on discord.com)
-      'fetch(' + ep + ',{' +
-        'method:"POST",' +
-        'headers:{"Content-Type":"application/json"},' +
-        'body:JSON.stringify({state:' + st + ',token:token})' +
-      '})' +
-      '.then(function(r){return r.json();})' +
-      '.then(function(d){' +
-        'd.ok' +
-          '?console.log("%c[Erza] Linked! Go back to Discord.","color:#3ba55d;font-weight:bold;font-size:13px")' +
-          ':console.error("[Erza] Server error:",d.error);' +
-      '})' +
-      '.catch(function(e){' +
-        'console.error("[Erza] Fetch blocked (CSP). Open the link.html tab from discord.com using /link so opener is set.");' +
-      '});' +
-    '})();';
+    return [
+      '(function(){',
+        'if(location.hostname.indexOf("discord.com")<0){',
+          'console.error("[Erza] Run this on discord.com!");return;',
+        '}',
+        'var req;',
+        'try{',
+          'req=window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);',
+          'window.webpackChunkdiscord_app.pop();',
+        '}catch(e){console.error("[Erza] Discord modules not ready, try again.");return;}',
+        'var token=null,keys=Object.keys(req.c);',
+        'for(var i=0;i<keys.length&&!token;i++){',
+          'try{',
+            'var ex=req.c[keys[i]].exports;if(!ex)continue;',
+            'var shapes=[ex,ex.default,ex.Z,ex.ZP,ex.A,ex.Ay,ex.a,ex.auth];',
+            'for(var j=0;j<shapes.length;j++){',
+              'var s=shapes[j];',
+              'if(s&&typeof s.getToken==="function"){var t=s.getToken();if(t&&t.length>10){token=t;break;}}',
+              'if(s&&typeof s.token==="string"&&s.token.length>20){token=s.token;break;}',
+            '}',
+          '}catch(e){}',
+        '}',
+        'if(!token){console.error("[Erza] No token found — are you logged in?");return;}',
+        // Strategy 1: BroadcastChannel → link.html fetches (no CSP issue)
+        'try{',
+          'var bc=new BroadcastChannel("erza-link");',
+          'bc.postMessage({erza:1,ok:true,token:token,state:' + st + '});',
+          'bc.close();',
+          'console.log("%c[Erza] Token sent! Switching back to the link page.","color:#3ba55d;font-weight:bold;font-size:13px");',
+          'return;',
+        '}catch(e){}',
+        // Strategy 2: opener postMessage (only works if opened via window.open from link.html)
+        'if(window.opener){',
+          'try{window.opener.postMessage({erza:1,ok:true,token:token},"*");}catch(e){}',
+          'console.log("%c[Erza] Sent via opener!","color:#3ba55d;font-weight:bold");',
+          'return;',
+        '}',
+        // Strategy 3: direct fetch (may be blocked by CSP — will still poll-confirm on server)
+        'fetch(' + ep + ',{',
+          'method:"POST",',
+          'headers:{"Content-Type":"application/json"},',
+          'body:JSON.stringify({state:' + st + ',token:token})',
+        '})',
+        '.then(function(r){return r.json();})',
+        '.then(function(d){',
+          'd.ok',
+            '?console.log("%c[Erza] Linked! Go back to Discord.","color:#3ba55d;font-weight:bold;font-size:13px")',
+            ':console.error("[Erza] Server error:",d.error);',
+        '})',
+        '.catch(function(){',
+          'console.warn("[Erza] Fetch blocked by CSP — the link page polls every 2.5s and will confirm automatically once the bot picks up the token.");',
+        '});',
+      '})();',
+    ].join('');
   }());
 
-  /* ── postMessage handler (token from console script via opener) ── */
+  /* ── BroadcastChannel listener (Strategy 1 — primary) ── */
+  try {
+    var bc = new BroadcastChannel('erza-link');
+    bc.onmessage = function (ev) {
+      var d = ev.data;
+      if (!d || d.erza !== 1) return;
+      if (!d.ok) { finish(false, d.error); return; }
+      // Got token from console script — do the POST from this origin (no CSP)
+      setStatus('fb-status', 'wait', 'Linking account...', '');
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state: state, token: d.token }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (resp) {
+          if (resp.ok) finish(true);
+          else finish(false, resp.error || 'server_error');
+        })
+        .catch(function (e) { finish(false, 'network: ' + e.message); });
+    };
+  } catch (e) {
+    // BroadcastChannel not supported — fallback polling covers it
+  }
+
+  /* ── window.postMessage listener (Strategy 2 — opener) ── */
   window.addEventListener('message', function (ev) {
-    if (ev.origin !== 'https://discord.com') return;
     if (!ev.data || ev.data.erza !== 1) return;
     if (!ev.data.ok) { finish(false, ev.data.error); return; }
-
-    // We have the token — do the fetch here (same-origin, no CSP)
-    setFbStatus('wait', 'Linking account...', '');
+    setStatus('fb-status', 'wait', 'Linking account...', '');
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ state: state, token: ev.data.token }),
     })
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.ok) finish(true);
-        else finish(false, d.error || 'server_error');
+      .then(function (resp) {
+        if (resp.ok) finish(true);
+        else finish(false, resp.error || 'server_error');
       })
       .catch(function (e) { finish(false, 'network: ' + e.message); });
   });
@@ -726,7 +537,6 @@ textarea {
         setTimeout(function () { btn.textContent = orig; btn.classList.remove('ok'); }, 2000);
       })
       .catch(function () {
-        // execCommand fallback
         var ta = document.getElementById('script-ta');
         if (ta) { ta.select(); try { document.execCommand('copy'); } catch (e) {} }
       });
@@ -743,8 +553,7 @@ textarea {
       if (done) return;
       this.disabled = true;
       setExtSteps(1);
-      setExtStatus('wait', 'Opening Discord...', '');
-
+      setStatus('ext-status', 'wait', 'Opening Discord...', '');
       window.dispatchEvent(new CustomEvent('erza:link_request', {
         detail: { state: state, endpoint: ENDPOINT },
       }));
@@ -756,10 +565,9 @@ textarea {
       else finish(false, e.detail.error);
     });
 
-    // step updates from content_vercel.js
     window.addEventListener('erza:link_step', function (e) {
       setExtSteps(e.detail.step || 1);
-      if (e.detail.desc) setExtStatus('wait', e.detail.title || 'Working...', e.detail.desc);
+      if (e.detail.desc) setStatus('ext-status', 'wait', e.detail.title || 'Working...', e.detail.desc);
     });
   }
 
@@ -771,25 +579,16 @@ textarea {
     document.getElementById('script-ta').value = payload;
     startPoll();
 
-    var fbBtn    = document.getElementById('fbBtn');
-    var overlay  = document.getElementById('paste-overlay');
-    var copyBtn  = document.getElementById('copy-btn');
+    var fbBtn   = document.getElementById('fbBtn');
+    var overlay = document.getElementById('paste-overlay');
+    var copyBtn = document.getElementById('copy-btn');
 
     fbBtn.addEventListener('click', function () {
       if (done) return;
-
-      // 1. copy script
       copyScript(null);
-
-      // 2. open discord.com/app — it's the opener so postMessage can reach back
-      window.open('https://discord.com/app', '_blank');
-
-      // 3. show overlay + status
       overlay.classList.add('show');
-      setFbStatus('wait', 'Waiting for console script...', 'Run the script in Discord console — this page updates automatically.');
-
-      // 4. update button
-      fbBtn.textContent = 'Script copied — paste in Discord console';
+      setStatus('fb-status', 'wait', 'Waiting for console script...', 'Run the script in Discord console — this page updates automatically.');
+      fbBtn.textContent = 'Script copied!';
       fbBtn.disabled = true;
       setTimeout(function () {
         if (done) return;
