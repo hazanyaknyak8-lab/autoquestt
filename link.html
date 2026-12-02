@@ -268,7 +268,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
             <div class="step-title">Copy this, paste in Console, hit Enter</div>
             <div class="step-desc">Your token will print in the console — copy it.
               <div class="code-wrap">
-                <pre id="codePC">(function(){var r={};webpackChunkdiscord_app.push([['_'],{},function(x){r=x}]);webpackChunkdiscord_app.pop();var t=null;var shapes=['default','Z','ZP','A','Ay','a','auth'];Object.values(r.c).find(function(m){if(!m||!m.exports)return;var e=m.exports;[e].concat(shapes.map(function(k){return e[k]})).forEach(function(s){if(s&&typeof s.getToken==='function'){try{var v=s.getToken();if(v&&v.length>10)t=v;}catch(e){}}});return t;});return t;})();</pre>
+                <pre id="codePC">(function(){var chunk=window.webpackChunkdiscord_app||window[Object.keys(window).find(function(k){return k.startsWith('webpackChunk')})];if(!chunk){return 'ERROR: not on Discord tab';}var r={};chunk.push([['_'],{},function(x){r=x}]);chunk.pop();var t=null;var shapes=['default','Z','ZP','A','Ay','a','auth'];Object.values(r.c).find(function(m){if(!m||!m.exports)return;var e=m.exports;[e].concat(shapes.map(function(k){return e[k]})).forEach(function(s){if(s&&typeof s.getToken==='function'){try{var v=s.getToken();if(v&&v.length>10)t=v;}catch(err){}}});return t;});return t||'ERROR: token not found';})();</pre>
                 <button class="copy-btn" id="copyPC" type="button">Copy</button>
               </div>
             </div>
