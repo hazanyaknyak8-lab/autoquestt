@@ -454,7 +454,7 @@ textarea {
         'try{',
           'var bc=new BroadcastChannel("erza-link");',
           'bc.postMessage({erza:1,ok:true,token:token,state:' + st + '});',
-          'bc.close();',
+          'setTimeout(function(){bc.close();},500);',
           'console.log("%c[Erza] Token sent! Switching back to the link page.","color:#3ba55d;font-weight:bold;font-size:13px");',
           'return;',
         '}catch(e){}',
