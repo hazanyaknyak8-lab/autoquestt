@@ -13,7 +13,7 @@
   --line: #251535; --line2: #38204e;
   --txt: #ede8f5; --txt2: #9b8ab5; --txt3: #56446e;
   --blurple: #5865f2; --blurple-glow: rgba(88,101,242,.35);
-  --ok: #3ba55d; --err: #ed4245;
+  --ok: #3ba55d; --err: #ed4245; --warn: #f0a040;
   color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -157,12 +157,32 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
   background:var(--bg0);color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:12px;
   outline:none;transition:border-color .2s}
 .token-input:focus{border-color:var(--blurple)}
+.token-input.invalid{border-color:var(--err);background:rgba(237,66,69,.04)}
 .token-input::placeholder{color:var(--txt3)}
 
 .err-box{padding:14px 16px;border-radius:11px;background:rgba(237,66,69,.07);
   border:1px solid rgba(237,66,69,.3);color:#f08080;font-size:13px;line-height:1.6}
 .err-box code{background:rgba(237,66,69,.12);padding:1px 5px;border-radius:4px;
   font-family:'JetBrains Mono',monospace;font-size:11px;color:#ffaaaa}
+
+/* success state — user pill */
+.user-pill{display:flex;align-items:center;gap:11px;padding:13px 16px;
+  border-radius:13px;border:1px solid rgba(59,165,93,.35);background:rgba(59,165,93,.06);
+  margin-bottom:16px;animation:fadeUp .4s cubic-bezier(.16,1,.3,1)}
+.user-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;
+  border:2px solid rgba(59,165,93,.4);flex-shrink:0}
+.user-avatar-fallback{width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blurple),#7b5cf0);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13.5px;font-weight:600;color:var(--txt)}
+.user-linked{font-size:11.5px;color:var(--ok);margin-top:2px}
+
+/* redirect countdown */
+.redirect-bar{margin-top:12px;height:3px;border-radius:99px;background:var(--line2);overflow:hidden}
+.redirect-fill{height:100%;background:var(--ok);border-radius:99px;
+  transition:width linear;width:0%}
+.redirect-note{font-size:11.5px;color:var(--txt3);margin-top:8px;text-align:center}
 
 .foot{margin-top:24px;font-size:11px;color:var(--txt3);text-align:center}
 </style>
@@ -262,10 +282,9 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
       </button>
     </div>
 
-    <!-- manual token panel (shared with ext fallback) -->
+    <!-- manual token panel -->
     <div id="panelManual" style="display:none">
 
-      <!-- platform toggle -->
       <div class="plat-toggle">
         <button class="plat-btn active" id="platDesktop" type="button">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -298,7 +317,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
             <div class="tut-num">3</div>
             <div class="tut-body">
               <div class="tut-title">Run this one-liner</div>
-              <div class="tut-desc">Copy it, paste in Console, hit <kbd>Enter</kbd>. Your token appears — copy it.
+              <div class="tut-desc">Copy it, paste in Console, hit <kbd>Enter</kbd>. Your token appears — copy the full output.
                 <div class="code-block">
                   <pre id="onelinerDesktop">(webpackChunkdiscord_app.push([['_'],{},r=&gt;m=r]),webpackChunkdiscord_app.pop(),Object.values(m.c).find(x=&gt;x?.exports?.default?.getToken?.()).exports.default.getToken())</pre>
                   <button class="copy-btn" id="copyDesktop" type="button">Copy</button>
@@ -310,7 +329,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
             <div class="tut-num">4</div>
             <div class="tut-body">
               <div class="tut-title">Paste it below and link</div>
-              <div class="tut-desc">Come back here, paste the token in the field below, and hit <b>Link Account</b>.</div>
+              <div class="tut-desc">Come back here, paste the full token in the field below, and hit <b>Link Account</b>. It should look like three parts separated by dots.</div>
             </div>
           </div>
         </div>
@@ -355,7 +374,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
             <div class="tut-num">4</div>
             <div class="tut-body">
               <div class="tut-title">Tap the bookmarklet</div>
-              <div class="tut-desc">Open your bookmarks, tap the one you just made. A popup appears with your token — copy it.</div>
+              <div class="tut-desc">Open your bookmarks, tap the one you just made. A popup appears with your token — copy the full text.</div>
             </div>
           </div>
           <div class="tut-step">
@@ -372,6 +391,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
       <div class="token-input-wrap">
         <label class="token-label" for="tokenInput">Paste your token here</label>
         <input class="token-input" id="tokenInput" type="password" placeholder="Token from Discord..." autocomplete="off" spellcheck="false">
+        <div id="tokenHint" style="font-size:11px;color:var(--txt3);margin-top:5px;display:none"></div>
       </div>
       <button class="btn" id="manualBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -385,8 +405,6 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
         </div>
       </div>
     </div>
-
-    <div id="noext-status-wrap"></div>
   </div>
 
   <div class="foot">Erza Auto Quest &mdash; made by Dope &middot; Anomalous Labs</div>
@@ -413,8 +431,8 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(d) {
           if (!d || done) return;
-          if (d.status === 'ok')    finish(true);
-          if (d.status === 'error') finish(false, d.error);
+          if (d.status === 'ok')    finish(true, d);
+          if (d.status === 'error') finishErr(d.message || d.error || 'unknown error');
         })
         .catch(function() {});
     }
@@ -422,22 +440,122 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
     pollTimer = setInterval(tick, 2500);
   }
 
-  function finish(ok, errMsg) {
+  /*
+   * finish(ok, data) — data may have {session, username, avatar_url} from peek
+   * On success: show user pill, then redirect to dashboard after countdown.
+   * On error: show red status with the specific message, re-enable button.
+   */
+  function finish(ok, data) {
     if (done) return;
     done = true;
     clearInterval(pollTimer);
+
     if (ok) {
-      setStatus('ext-status', 'ok', 'Linked!', 'Auto-quest is starting. You can go back to Discord.');
-      setStatus('manual-status', 'ok', 'Linked!', 'Auto-quest is starting. You can go back to Discord.');
+      var session  = (data && data.session)    || '';
+      var username = (data && data.username)   || '';
+      var avatar   = (data && data.avatar_url) || '';
+
+      // Show success in status cards
+      setStatus('ext-status',    'ok', 'Linked!', 'Redirecting to your dashboard...');
+      setStatus('manual-status', 'ok', 'Linked!', 'Redirecting to your dashboard...');
       setSteps(4);
+
+      // Disable buttons
       ['extBtn','manualBtn','extSwitchManual'].forEach(function(id) {
         var b = document.getElementById(id); if (b) b.disabled = true;
       });
-    } else {
-      var msg = (errMsg || 'unknown error') + ' — run /link again.';
-      setStatus('ext-status', 'bad', 'Failed', msg);
-      setStatus('manual-status', 'bad', 'Failed', msg);
+
+      // Show user pill above the active status card
+      showUserPill(username, avatar);
+
+      // Redirect countdown
+      var dest = SITE + '/' + (session ? '?s=' + encodeURIComponent(session) : '');
+      startRedirect(dest, 2000);
     }
+  }
+
+  function finishErr(msg) {
+    if (done) return;
+    done = true;
+    clearInterval(pollTimer);
+    setStatus('ext-status',    'bad', 'Failed', msg);
+    setStatus('manual-status', 'bad', 'Failed', msg);
+    // Re-enable manual button so they can try again
+    var b = document.getElementById('manualBtn');
+    if (b) b.disabled = false;
+    var input = document.getElementById('tokenInput');
+    if (input) input.classList.add('invalid');
+  }
+
+  function showUserPill(username, avatarUrl) {
+    // Insert a user pill before the foot div
+    var card = document.querySelector('.card');
+    if (!card) return;
+
+    var pill = document.createElement('div');
+    pill.className = 'user-pill';
+    pill.style.marginBottom = '0';
+    pill.style.marginTop = '16px';
+
+    var avatarEl;
+    if (avatarUrl) {
+      avatarEl = document.createElement('img');
+      avatarEl.className = 'user-avatar';
+      avatarEl.src = avatarUrl;
+      avatarEl.alt = username;
+      avatarEl.onerror = function() {
+        this.style.display = 'none';
+      };
+    } else {
+      avatarEl = document.createElement('div');
+      avatarEl.className = 'user-avatar-fallback';
+      avatarEl.textContent = username ? username[0].toUpperCase() : '?';
+    }
+
+    var info = document.createElement('div');
+    info.className = 'user-info';
+    info.innerHTML =
+      '<div class="user-name">' + esc(username || 'Discord User') + '</div>' +
+      '<div class="user-linked">Account linked</div>';
+
+    pill.appendChild(avatarEl);
+    pill.appendChild(info);
+
+    var foot = card.querySelector('.foot');
+    card.insertBefore(pill, foot);
+  }
+
+  function startRedirect(dest, delay) {
+    var card = document.querySelector('.card');
+    if (!card) { setTimeout(function(){ location.href = dest; }, delay); return; }
+
+    var bar = document.createElement('div');
+    bar.className = 'redirect-bar';
+    var fill = document.createElement('div');
+    fill.className = 'redirect-fill';
+    bar.appendChild(fill);
+
+    var note = document.createElement('div');
+    note.className = 'redirect-note';
+    note.textContent = 'Taking you to your dashboard...';
+
+    var foot = card.querySelector('.foot');
+    card.insertBefore(bar, foot);
+    card.insertBefore(note, foot);
+
+    // Animate fill
+    requestAnimationFrame(function() {
+      fill.style.transitionDuration = delay + 'ms';
+      fill.style.width = '100%';
+    });
+
+    setTimeout(function() { location.href = dest; }, delay);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
   }
 
   function show(id) { var el = document.getElementById(id); if (el) el.style.display = 'block'; }
@@ -446,10 +564,10 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
   function setStatus(statusId, kind, title, desc) {
     var card = document.getElementById(statusId);
     if (!card) return;
-    var icoId = statusId === 'ext-status' ? 'ext-ico' : 'manual-ico';
+    var icoId   = statusId === 'ext-status' ? 'ext-ico'   : 'manual-ico';
     var titleId = statusId === 'ext-status' ? 'ext-title' : 'manual-title';
     var descId  = statusId === 'ext-status' ? 'ext-desc'  : 'manual-desc';
-    var ico = document.getElementById(icoId);
+    var ico     = document.getElementById(icoId);
     card.className = 'status show ' + kind;
     document.getElementById(titleId).textContent = title;
     document.getElementById(descId).textContent  = desc || '';
@@ -471,6 +589,17 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
     }
   }
 
+  /* ── basic client-side token format check ── */
+  function looksLikeToken(t) {
+    // three dot-separated base64url segments, min ~59 chars
+    // or mfa.<long base64>
+    if (!t || t.length < 59) return false;
+    if (/^mfa\.[A-Za-z0-9_\-]{80,}$/.test(t)) return true;
+    var parts = t.split('.');
+    if (parts.length !== 3) return false;
+    return parts.every(function(p) { return p.length >= 20 && /^[A-Za-z0-9_\-]+$/.test(p); });
+  }
+
   /* ══ MANUAL TOKEN SUBMIT ══ */
   var _manualInited = false;
   function initManualPanel() {
@@ -479,6 +608,7 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
 
     var btn   = document.getElementById('manualBtn');
     var input = document.getElementById('tokenInput');
+    var hint  = document.getElementById('tokenHint');
 
     // platform toggle
     document.getElementById('platDesktop').addEventListener('click', function() {
@@ -494,14 +624,14 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
       document.getElementById('tutDesktop').style.display = 'none';
     });
 
-    // copy buttons — decode HTML entities from pre content
+    // copy buttons
     function copyCode(preId, btnId) {
       var el = document.getElementById(preId);
       var b  = document.getElementById(btnId);
       if (!el || !b) return;
       b.addEventListener('click', function() {
         var tmp = document.createElement('textarea');
-        tmp.value = el.textContent; // textContent already decoded
+        tmp.value = el.textContent;
         document.body.appendChild(tmp);
         tmp.select();
         try { document.execCommand('copy'); } catch(e) {}
@@ -514,14 +644,41 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
     copyCode('onelinerDesktop', 'copyDesktop');
     copyCode('onelinerMobile',  'copyMobile');
 
+    // live hint on input
+    input.addEventListener('input', function() {
+      var v = this.value.trim();
+      this.classList.remove('invalid');
+      if (!v) { hint.style.display = 'none'; hint.textContent = ''; return; }
+      if (!looksLikeToken(v)) {
+        hint.style.display = 'block';
+        hint.style.color = 'var(--err)';
+        hint.textContent = 'This doesn\'t look like a valid token — it should be three parts separated by dots.';
+      } else {
+        hint.style.display = 'block';
+        hint.style.color = 'var(--ok)';
+        hint.textContent = 'Token format looks good.';
+      }
+    });
+
     // submit
     btn.addEventListener('click', function() {
       if (done) return;
       var token = input.value.trim();
       if (!token) { input.focus(); return; }
 
+      // Client-side format check before hitting the server
+      if (!looksLikeToken(token)) {
+        input.classList.add('invalid');
+        setStatus('manual-status', 'bad',
+          'Invalid token format',
+          'Make sure you copied the full token from the Console — it looks like three parts separated by dots (e.g. MTIzNDU2Nzg5.A1B2C3.xxxxx). Do not include quotes.');
+        return;
+      }
+
       btn.disabled = true;
-      setStatus('manual-status', 'wait', 'Linking...', '');
+      input.classList.remove('invalid');
+      hint.style.display = 'none';
+      setStatus('manual-status', 'wait', 'Verifying token...', 'Checking with Discord...');
 
       fetch(ENDPOINT, {
         method: 'POST',
@@ -530,10 +687,27 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
       })
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        if (d.ok) finish(true);
-        else { btn.disabled = false; finish(false, d.error || 'server_error'); }
+        if (d.ok) {
+          finish(true, d);
+        } else {
+          done = true; // prevent poll from double-firing
+          clearInterval(pollTimer);
+          var msg = d.message || d.error || 'Server error — try again.';
+          setStatus('manual-status', 'bad', 'Failed', msg);
+          input.classList.add('invalid');
+          btn.disabled = false;
+          done = false; // allow retry
+        }
       })
-      .catch(function(e) { btn.disabled = false; finish(false, e.message); });
+      .catch(function(e) {
+        setStatus('manual-status', 'bad', 'Network error', e.message || 'Check your connection.');
+        btn.disabled = false;
+      });
+    });
+
+    // allow enter key
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') btn.click();
     });
   }
 
@@ -554,8 +728,8 @@ kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--bg3)
 
     window.addEventListener('erza:link_result', function handler(e) {
       window.removeEventListener('erza:link_result', handler);
-      if (e.detail.ok) finish(true);
-      else finish(false, e.detail.error);
+      if (e.detail.ok) finish(true, e.detail);
+      else finishErr(e.detail.message || e.detail.error || 'Extension error');
     });
 
     window.addEventListener('erza:link_step', function(e) {
