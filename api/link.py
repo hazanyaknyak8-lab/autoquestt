@@ -59,9 +59,12 @@ def _valid_token_format(token: str) -> bool:
         return False
     if token.startswith("mfa."):
         return True
-    # seg0 must look like a user id (base64 of a long integer string) — ≥10 chars
-    # seg2 must be the HMAC — ≥20 chars
-    return len(m.group("a")) >= 10 and len(m.group("c")) >= 20
+    # seg0 = uid b64 (>=10), seg1 = timestamp b64 (>=4, usually 6-8), seg2 = hmac (>=20)
+    return (
+        len(m.group("a")) >= 10 and
+        len(m.group("b")) >= 4 and
+        len(m.group("c")) >= 20
+    )
 
 
 # ---------------------------------------------------------------------------
