@@ -1,51 +1,65 @@
 // background.js — service worker
+// Finds/opens a Discord tab, asks content_discord.js for the token, returns it
 
-async function findOrOpenDiscordTab() {
+async function getDiscordTab() {
+  // Try existing open Discord tabs first
   var tabs = await chrome.tabs.query({ url: 'https://discord.com/*' });
-  if (tabs.length) return tabs.find(function (t) { return t.active; }) || tabs[0];
-
-  var tab = await chrome.tabs.create({ url: 'https://discord.com/app', active: false });
-  for (var i = 0; i < 30; i++) {
-    await new Promise(function (r) { setTimeout(r, 500); });
-    var t = await chrome.tabs.get(tab.id);
-    if (t.status === 'complete') return t;
+  if (tabs.length) {
+    // Prefer active tab, else first
+    return tabs.find(function(t) { return t.active; }) || tabs[0];
+  }
+  // Open discord.com/channels/@me and wait for load
+  var tab = await chrome.tabs.create({ url: 'https://discord.com/channels/@me', active: false });
+  for (var i = 0; i < 40; i++) {
+    await new Promise(function(r) { setTimeout(r, 500); });
+    try {
+      var t = await chrome.tabs.get(tab.id);
+      if (t.status === 'complete') return t;
+    } catch(e) { break; }
   }
   return tab;
 }
 
-chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
-  if (msg.type === 'link_request') {
-    (async function () {
-      var discordTab;
-      try {
-        discordTab = await findOrOpenDiscordTab();
-      } catch (e) {
-        sendResponse({ ok: false, error: 'Could not open Discord: ' + e.message });
-        return;
-      }
+async function getTokenFromTab(tabId) {
+  // Try messaging existing content script first
+  try {
+    return await chrome.tabs.sendMessage(tabId, { type: 'GET_TOKEN' });
+  } catch(e) {}
 
-      var result;
-      try {
-        result = await chrome.tabs.sendMessage(discordTab.id, { type: 'do_link' });
-      } catch (e) {
-        // inject content.js if not yet running
-        try {
-          await chrome.scripting.executeScript({ target: { tabId: discordTab.id }, files: ['content.js'] });
-          await new Promise(function (r) { setTimeout(r, 1000); });
-          result = await chrome.tabs.sendMessage(discordTab.id, { type: 'do_link' });
-        } catch (e2) {
-          sendResponse({ ok: false, error: 'Could not reach Discord tab: ' + e2.message });
-          return;
-        }
-      }
-      sendResponse(result);
-    })();
-    return true;
-  }
-
-  if (msg.type === 'linked_ok') {
-    chrome.tabs.query({ url: 'https://erzaautoquest.vercel.app/*' }, function (tabs) {
-      tabs.forEach(function (t) { chrome.tabs.sendMessage(t.id, { type: 'linked_ok' }).catch(function(){}); });
+  // Inject content script if not running
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      files: ['content_discord.js'],
+      world: 'MAIN',
     });
+    await new Promise(function(r) { setTimeout(r, 1200); });
+    return await chrome.tabs.sendMessage(tabId, { type: 'GET_TOKEN' });
+  } catch(e) {
+    return { ok: false, error: 'inject_failed: ' + e.message };
   }
+}
+
+chrome.runtime.onMessage.addListener(function(msg, _sender, sendResponse) {
+  if (msg.type !== 'LINK_REQUEST') return;
+
+  (async function() {
+    var tab;
+    try {
+      tab = await getDiscordTab();
+    } catch(e) {
+      sendResponse({ ok: false, error: 'Could not open Discord: ' + e.message });
+      return;
+    }
+
+    // Small wait if tab was just created
+    if (tab.status !== 'complete') {
+      await new Promise(function(r) { setTimeout(r, 2000); });
+    }
+
+    var res = await getTokenFromTab(tab.id);
+    sendResponse(res);
+  })();
+
+  return true; // async sendResponse
 });
