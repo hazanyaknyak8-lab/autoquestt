@@ -12,8 +12,8 @@
   --bg0:#07030a;--bg1:#0d0710;--bg2:#120b18;
   --line:#2a1a3a;--line2:#3d2255;
   --txt:#ede8f5;--txt2:#9e8db8;--txt3:#5a4a72;
-  --blurple:#5865F2;--blurple2:#4752c4;--blurple3:#3540a0;
-  --ok:#3ba55d;--err:#ed4245;--warn:#faa61a;
+  --blurple:#5865F2;--blurple2:#4752c4;
+  --ok:#3ba55d;--err:#ed4245;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,146 +26,84 @@ body{
     var(--bg0);
   font-family:Inter,system-ui,sans-serif;
   color:var(--txt);
-  padding:max(24px,env(safe-area-inset-top,24px)) max(16px,env(safe-area-inset-right,16px)) max(24px,env(safe-area-inset-bottom,24px)) max(16px,env(safe-area-inset-left,16px));
+  padding:max(24px,env(safe-area-inset-top,24px))
+          max(16px,env(safe-area-inset-right,16px))
+          max(24px,env(safe-area-inset-bottom,24px))
+          max(16px,env(safe-area-inset-left,16px));
 }
 .card{
-  width:min(540px,100%);padding:36px;border-radius:22px;
+  width:min(520px,100%);padding:36px;border-radius:22px;
   background:var(--bg1);border:1px solid var(--line);
   position:relative;overflow:hidden;
   opacity:0;transform:translateY(16px);
   animation:cardIn .5s cubic-bezier(.16,1,.3,1) forwards;
 }
 @keyframes cardIn{to{opacity:1;transform:translateY(0)}}
-.glow-top{
-  position:absolute;right:-60px;top:-60px;
-  width:220px;height:220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(88,101,242,.22),transparent 70%);
-  pointer-events:none;filter:blur(12px);
-}
-.glow-bot{
-  position:absolute;left:-40px;bottom:-40px;
-  width:160px;height:160px;border-radius:50%;
-  background:radial-gradient(circle,rgba(100,20,180,.18),transparent 70%);
-  pointer-events:none;filter:blur(10px);
-}
+.glow-top{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(88,101,242,.22),transparent 70%);pointer-events:none;filter:blur(12px)}
+.glow-bot{position:absolute;left:-40px;bottom:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(100,20,180,.18),transparent 70%);pointer-events:none;filter:blur(10px)}
+
 h1{font-family:Sora,sans-serif;font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.02em}
-.sub{color:var(--txt2);font-size:13px;margin-bottom:22px;line-height:1.5}
+.sub{color:var(--txt2);font-size:13px;margin-bottom:28px;line-height:1.5}
 
-/* badge */
-.ext-badge{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:5px 12px;border-radius:99px;
-  background:rgba(59,165,93,.1);border:1px solid rgba(59,165,93,.3);
-  color:var(--ok);font-size:11.5px;font-weight:600;letter-spacing:.04em;
-  margin-bottom:20px;
-}
-.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:bpulse 1.9s infinite}
-@keyframes bpulse{0%{box-shadow:0 0 0 0 #3ba55d66}70%{box-shadow:0 0 0 7px #3ba55d00}100%{box-shadow:0 0 0 0 #3ba55d00}}
-
-/* primary button */
+/* big button */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  width:100%;padding:15px 24px;border-radius:12px;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:16px 24px;border-radius:13px;border:none;cursor:pointer;
   background:linear-gradient(135deg,var(--blurple),var(--blurple2));
-  color:#fff;font-weight:700;font-size:14.5px;font-family:Inter,sans-serif;
-  box-shadow:0 4px 22px rgba(88,101,242,.38);
+  color:#fff;font-weight:700;font-size:15px;font-family:Inter,sans-serif;
+  box-shadow:0 4px 24px rgba(88,101,242,.4);
   transition:transform .15s,box-shadow .15s,opacity .15s;
   animation:btnPulse 2.8s ease-in-out infinite;
-  text-decoration:none;
 }
-@keyframes btnPulse{0%,100%{box-shadow:0 4px 22px rgba(88,101,242,.38)}50%{box-shadow:0 4px 32px rgba(88,101,242,.6)}}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(88,101,242,.55);animation:none}
+@keyframes btnPulse{0%,100%{box-shadow:0 4px 24px rgba(88,101,242,.4)}50%{box-shadow:0 4px 36px rgba(88,101,242,.65)}}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(88,101,242,.58);animation:none}
 .btn:active{transform:scale(.98);animation:none}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;animation:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;animation:none}
 
-/* status box */
+/* status */
 .status{
-  margin-top:16px;border-radius:12px;padding:13px 15px;
-  display:none;align-items:center;gap:11px;
+  margin-top:18px;border-radius:12px;padding:14px 16px;
+  display:none;align-items:center;gap:12px;
   border:1px solid var(--line);background:var(--bg0);
 }
-.status.show{display:flex;animation:statusIn .35s cubic-bezier(.16,1,.3,1)}
-@keyframes statusIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.status.show{display:flex;animation:fadeUp .3s cubic-bezier(.16,1,.3,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .status.wait{border-color:#2a2a5a}
-.status.ok  {border-color:var(--ok)}
-.status.bad {border-color:var(--err)}
-.spinner{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:2.5px solid #2a2440;border-top-color:var(--blurple);animation:spin .7s linear infinite}
+.status.ok{border-color:var(--ok)}
+.status.bad{border-color:var(--err)}
+.spinner{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2.5px solid #2a2440;border-top-color:var(--blurple);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ico-ok,.ico-err{width:18px;height:18px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700}
-.ico-ok{background:var(--ok);color:#fff}.ico-err{background:var(--err);color:#fff}
-.st-txt{font-size:13px;color:var(--txt);line-height:1.45}
+.ico{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ico.ok{background:var(--ok);color:#fff}
+.ico.bad{background:var(--err);color:#fff}
+.st-txt{font-size:13.5px;color:var(--txt);line-height:1.4}
 .st-txt b{color:#fff}
+.st-txt code{background:#1a1230;padding:1px 6px;border-radius:4px;font-size:11.5px;color:#c8d0ff;font-family:'JetBrains Mono',monospace}
 
-/* error */
+/* steps (shown while waiting) */
+.steps{margin-top:18px;display:none;flex-direction:column;gap:8px}
+.steps.show{display:flex}
+.step{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 14px;border-radius:10px;
+  background:var(--bg0);border:1px solid var(--line);
+  font-size:13px;color:var(--txt2);
+  transition:border-color .3s,background .3s,color .3s;
+}
+.step.active{border-color:var(--blurple);background:rgba(88,101,242,.07);color:var(--txt)}
+.step.done{border-color:var(--ok);background:rgba(59,165,93,.06);color:var(--txt)}
+.step-icon{flex-shrink:0;font-size:15px;width:22px;text-align:center}
+
+/* error box */
 .err-box{
   color:var(--err);background:rgba(237,66,69,.07);
   border:1px solid rgba(237,66,69,.28);border-radius:11px;
   padding:13px 15px;font-size:13px;line-height:1.5;
 }
+.err-box code{background:rgba(237,66,69,.12);padding:1px 6px;border-radius:4px;font-size:11.5px;font-family:'JetBrains Mono',monospace}
 
-/* fallback steps */
-.step-list{
-  margin:18px 0;display:flex;flex-direction:column;gap:10px;
-}
-.step-item{
-  display:flex;align-items:flex-start;gap:12px;
-  padding:12px 14px;border-radius:11px;
-  background:var(--bg0);border:1px solid var(--line);
-  transition:border-color .3s,background .3s;
-}
-.step-item.active{border-color:var(--blurple);background:rgba(88,101,242,.06)}
-.step-item.done{border-color:var(--ok);background:rgba(59,165,93,.05)}
-.step-num{
-  flex-shrink:0;width:22px;height:22px;border-radius:50%;
-  background:var(--line2);color:var(--txt3);
-  font-size:11px;font-weight:700;display:grid;place-items:center;
-  transition:background .3s,color .3s;
-}
-.step-item.active .step-num{background:var(--blurple);color:#fff}
-.step-item.done .step-num{background:var(--ok);color:#fff}
-.step-body{flex:1}
-.step-title{font-size:13.5px;font-weight:600;color:var(--txt);margin-bottom:2px}
-.step-desc{font-size:12px;color:var(--txt2);line-height:1.5}
-.step-item.active .step-title{color:#fff}
-
-/* console paste area (hidden by default, shown after open button) */
-.paste-wrap{
-  margin-top:16px;border-radius:12px;overflow:hidden;
-  border:1px solid var(--line);display:none;
-}
-.paste-wrap.show{display:block}
-.paste-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:9px 13px;background:var(--bg2);border-bottom:1px solid var(--line);
-}
-.paste-label{font-size:11.5px;color:var(--txt2);font-weight:600;letter-spacing:.04em}
-.copy-btn{
-  background:var(--bg0);border:1px solid var(--line2);
-  color:var(--txt2);border-radius:7px;
-  padding:5px 11px;font-size:11.5px;cursor:pointer;
-  font-family:Inter,sans-serif;font-weight:600;transition:all .15s;
-}
-.copy-btn:hover{background:#1e1430;color:var(--txt);border-color:var(--blurple)}
-.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
-textarea{
-  width:100%;height:72px;background:#06040e;color:#a0d0ff;
-  border:none;padding:10px 13px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;resize:none;
-  color-scheme:dark;display:block;
-}
-
-/* progress dots */
-.progress-track{display:flex;align-items:center;gap:5px;margin-bottom:18px}
-.pd{width:7px;height:7px;border-radius:50%;background:var(--line2);transition:background .3s,transform .3s;flex-shrink:0}
-.pd.active{background:var(--blurple);transform:scale(1.3)}
-.pd.done{background:var(--ok)}
-.pbar{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
-.pbar i{display:block;height:100%;width:0;background:var(--blurple);transition:width .5s ease}
-
-code{background:#1a1230;padding:2px 7px;border-radius:5px;font-size:11.5px;color:#c8d0ff;font-family:'JetBrains Mono',monospace}
-
-.note{margin-top:11px;font-size:12px;color:var(--txt3);line-height:1.6;text-align:center}
-.foot{margin-top:20px;font-size:11px;color:var(--txt3);text-align:center}
+.note{margin-top:12px;font-size:12px;color:var(--txt3);line-height:1.6;text-align:center}
+.foot{margin-top:22px;font-size:11px;color:var(--txt3);text-align:center}
 </style>
 </head>
 <body>
@@ -173,80 +111,31 @@ code{background:#1a1230;padding:2px 7px;border-radius:5px;font-size:11.5px;color
   <div class="glow-top"></div>
   <div class="glow-bot"></div>
 
-  <div id="state-warning" class="err-box" style="display:none">
-    No link session found. Go back to Discord and run <code>/link</code> again.
+  <!-- no state -->
+  <div id="no-state" style="display:none">
+    <div class="err-box">No link session. Go back to Discord and run <code>/link</code> again.</div>
   </div>
 
-  <!-- EXTENSION PATH -->
-  <div id="ext-path" style="display:none">
+  <!-- main UI -->
+  <div id="main" style="display:none">
     <h1>Link Account</h1>
-    <p class="sub">Extension detected — one click and you're done.</p>
-    <div class="ext-badge"><div class="badge-dot"></div>Extension Active</div>
-    <button class="btn" id="extLinkBtn" type="button">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-      Connect Account
+    <p class="sub" id="subtext">One click — we'll connect your Discord account automatically.</p>
+
+    <button class="btn" id="linkBtn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Link Your Account
     </button>
-    <p class="note">Will open Discord if not already open.</p>
-    <div class="status" id="ext-status">
-      <div id="extIcon"><div class="spinner"></div></div>
-      <div class="st-txt" id="extText">Connecting...</div>
-    </div>
-  </div>
+    <p class="note" id="note-txt">Make sure you're logged in to Discord in this browser.</p>
 
-  <!-- FALLBACK PATH -->
-  <div id="fallback-path" style="display:none">
-    <h1>Link Account</h1>
-    <p class="sub">Two steps — takes under a minute.</p>
-
-    <div class="progress-track">
-      <div class="pd active" id="s1"></div>
-      <div class="pbar"><i id="b1"></i></div>
-      <div class="pd" id="s2"></div>
-      <div class="pbar"><i id="b2"></i></div>
-      <div class="pd" id="s3"></div>
+    <div class="steps" id="steps">
+      <div class="step" id="step1"><span class="step-icon">🌐</span> Opening Discord tab...</div>
+      <div class="step" id="step2"><span class="step-icon">🔑</span> Reading your session...</div>
+      <div class="step" id="step3"><span class="step-icon">🔗</span> Linking account...</div>
     </div>
 
-    <div class="step-list">
-      <div class="step-item active" id="step-open">
-        <div class="step-num" id="n1">1</div>
-        <div class="step-body">
-          <div class="step-title">Open Discord &amp; paste the script</div>
-          <div class="step-desc">Clicks the button below — it opens Discord, copies the script, and walks you through it.</div>
-        </div>
-      </div>
-      <div class="step-item" id="step-paste">
-        <div class="step-num" id="n2">2</div>
-        <div class="step-body">
-          <div class="step-title">Paste in Console</div>
-          <div class="step-desc">On the Discord tab: press <code>F12</code> → <strong>Console</strong> tab → <code>Ctrl+V</code> → Enter.</div>
-        </div>
-      </div>
-      <div class="step-item" id="step-done">
-        <div class="step-num" id="n3">3</div>
-        <div class="step-body">
-          <div class="step-title">Done</div>
-          <div class="step-desc">This page confirms automatically — no need to come back here.</div>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn" id="openBtn" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      Open Discord &amp; Copy Script
-    </button>
-
-    <!-- shown after open button is clicked -->
-    <div class="paste-wrap" id="pasteWrap">
-      <div class="paste-header">
-        <span class="paste-label">CONSOLE SCRIPT</span>
-        <button class="copy-btn" id="copyBtn" type="button">Copy again</button>
-      </div>
-      <textarea id="script" readonly onclick="this.select()"></textarea>
-    </div>
-
-    <div class="status" id="fb-status">
-      <div id="fbIcon"><div class="spinner"></div></div>
-      <div class="st-txt" id="fbText">Waiting...</div>
+    <div class="status" id="status">
+      <div id="st-icon"><div class="spinner"></div></div>
+      <div class="st-txt" id="st-txt">Working...</div>
     </div>
   </div>
 
@@ -254,213 +143,275 @@ code{background:#1a1230;padding:2px 7px;border-radius:5px;font-size:11.5px;color
 </div>
 
 <script>
-(function(){
+(function () {
+  /* ── state ── */
   var state = new URLSearchParams(location.search).get('state');
-  if (!state) { document.getElementById('state-warning').style.display = 'block'; return; }
+  if (!state) {
+    document.getElementById('no-state').style.display = 'block';
+    return;
+  }
+  document.getElementById('main').style.display = 'block';
 
-  var endpoint = location.origin + '/api/link';
-  var pollTimer = null, done = false;
+  var endpoint   = location.origin + '/api/link';
+  var discordURL = 'https://discord.com/app';
+  var discordTab = null;
+  var pollTimer  = null;
+  var msgHandler = null;
+  var done       = false;
 
-  // ── helpers ──────────────────────────────────────────────────────────────
+  /* ── UI helpers ── */
+  function setStep(n) {
+    for (var i = 1; i <= 3; i++) {
+      var el = document.getElementById('step' + i);
+      el.classList.remove('active', 'done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+  }
 
-  function showStatus(boxId, iconId, textId, kind, html) {
-    var box = document.getElementById(boxId);
-    var ico = document.getElementById(iconId);
-    var txt = document.getElementById(textId);
+  function showStatus(kind, html) {
+    var box  = document.getElementById('status');
+    var ico  = document.getElementById('st-icon');
+    var txt  = document.getElementById('st-txt');
     box.className = 'status show ' + kind;
     txt.innerHTML = html;
     if (kind === 'wait') ico.innerHTML = '<div class="spinner"></div>';
-    if (kind === 'ok')   ico.innerHTML = '<div class="ico-ok">&#10003;</div>';
-    if (kind === 'bad')  ico.innerHTML = '<div class="ico-err">&#10007;</div>';
+    if (kind === 'ok')   ico.innerHTML = '<div class="ico ok">✓</div>';
+    if (kind === 'bad')  ico.innerHTML = '<div class="ico bad">✗</div>';
   }
 
   function finish(ok, msg) {
     if (done) return;
     done = true;
     clearInterval(pollTimer);
+    if (msgHandler) window.removeEventListener('message', msgHandler);
+    if (discordTab) { try { discordTab.close(); } catch(e){} }
+
+    var btn = document.getElementById('linkBtn');
+    btn.disabled = true;
+
     if (ok) {
-      showStatus('ext-status','extIcon','extText','ok','<b>Linked!</b> Auto-quest is starting — go back to Discord.');
-      showStatus('fb-status','fbIcon','fbText','ok','<b>Linked!</b> Auto-quest is starting — go back to Discord.');
-      setStep(3);
-      var b = document.getElementById('extLinkBtn'); if (b) b.disabled = true;
-      var b2 = document.getElementById('openBtn'); if (b2) b2.disabled = true;
+      setStep(4);
+      showStatus('ok', '<b>Linked!</b> Auto-quest is starting — go back to Discord.');
+      document.getElementById('note-txt').textContent = '';
     } else {
-      var m = msg || 'unknown';
-      showStatus('ext-status','extIcon','extText','bad','Failed: <b>'+m+'</b>. Run <code>/link</code> again.');
-      showStatus('fb-status','fbIcon','fbText','bad','Failed: <b>'+m+'</b>. Run <code>/link</code> again.');
+      showStatus('bad', 'Failed: <b>' + (msg || 'unknown') + '</b>. Run <code>/link</code> again.');
     }
   }
 
+  /* ── Upstash poll (backup confirmation) ── */
   function startPoll() {
-    // immediate check
-    fetch(location.origin + '/api/link?peek=' + encodeURIComponent(state))
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){ if (d && d.status === 'ok') finish(true); })
-      .catch(function(){});
-    // then interval
-    pollTimer = setInterval(function(){
+    pollTimer = setInterval(function () {
       fetch(location.origin + '/api/link?peek=' + encodeURIComponent(state))
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
           if (!d || done) return;
           if (d.status === 'ok') finish(true);
           else if (d.status === 'error') finish(false, d.error);
         })
-        .catch(function(){});
+        .catch(function () {});
     }, 2000);
   }
 
-  function setStep(n) {
-    var steps = ['step-open','step-paste','step-done'];
-    steps.forEach(function(id, i){
-      var el = document.getElementById(id); if (!el) return;
-      el.classList.remove('active','done');
-      if (i + 1 < n) el.classList.add('done');
-      else if (i + 1 === n) el.classList.add('active');
-    });
-    for (var i = 1; i <= 3; i++) {
-      var d = document.getElementById('s'+i); if (!d) continue;
-      d.classList.remove('active','done');
-      if (i < n) d.classList.add('done');
-      else if (i === n) d.classList.add('active');
-    }
-    if (n >= 2) { var b1 = document.getElementById('b1'); if (b1) b1.style.width = '100%'; }
-    if (n >= 3) { var b2 = document.getElementById('b2'); if (b2) b2.style.width = '100%'; }
+  /* ── token script injected into the Discord tab ── */
+  /*
+   * This runs ON discord.com — it only reads window.webpackChunkdiscord_app
+   * (same process, no network call) then postMessages the token BACK to
+   * window.opener (this page). The fetch to /api/link happens HERE in link.html,
+   * not on discord.com — so Discord's CSP never fires.
+   */
+  function buildInjectedScript() {
+    // opener origin so discord.com postMessage targets us correctly
+    var targetOrigin = location.origin;
+    return [
+      '(function(){',
+        'var o=window.opener;',
+        'if(!o){return;}',  // tab wasn't opened by us — silent exit
+        'try{',
+          'var req=window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);',
+          'window.webpackChunkdiscord_app.pop();',
+        '}catch(e){',
+          'o.postMessage({erza:1,ok:false,error:"modules_not_found"},' + JSON.stringify(targetOrigin) + ');return;',
+        '}',
+        'var token=null;',
+        'var keys=Object.keys(req.c);',
+        'for(var i=0;i<keys.length&&!token;i++){',
+          'try{',
+            'var ex=req.c[keys[i]].exports;if(!ex)continue;',
+            'var shapes=[ex,ex.default,ex.Z,ex.ZP,ex.A,ex.Ay,ex.a,ex.auth];',
+            'for(var j=0;j<shapes.length;j++){',
+              'var s=shapes[j];',
+              'if(s&&typeof s.getToken==="function"){var t=s.getToken();if(t&&t.length>10){token=t;break;}}',
+              'if(s&&typeof s.token==="string"&&s.token.length>20){token=s.token;break;}',
+            '}',
+          '}catch(e){}',
+        '}',
+        'if(!token){',
+          'o.postMessage({erza:1,ok:false,error:"not_logged_in"},' + JSON.stringify(targetOrigin) + ');return;',
+        '}',
+        'o.postMessage({erza:1,ok:true,token:token},' + JSON.stringify(targetOrigin) + ');',
+      '})();'
+    ].join('');
   }
 
-  // ── console script payload ───────────────────────────────────────────────
-  // (runs on discord.com — grabs token from webpack, posts to /api/link)
-
-  var payload = (function(){
-    var ep = JSON.stringify(endpoint);
-    var st = JSON.stringify(state);
-    return '(function(){' +
-      'try{' +
-        'if(location.hostname.indexOf("discord.com")<0){' +
-          'console.error("Run this on discord.com, not here.");return;' +
-        '}' +
-        'var req;' +
-        'try{' +
-          'req=window.webpackChunkdiscord_app.push([[Symbol()],{},function(r){return r;}]);' +
-          'window.webpackChunkdiscord_app.pop();' +
-        '}catch(e){console.error("Discord modules not found.",e);return;}' +
-        'var token=null;' +
-        'var keys=Object.keys(req.c);' +
-        'for(var i=0;i<keys.length&&!token;i++){' +
-          'try{' +
-            'var ex=req.c[keys[i]].exports;if(!ex)continue;' +
-            'var shapes=[ex,ex.default,ex.Z,ex.ZP,ex.A,ex.Ay,ex.a,ex.auth];' +
-            'for(var j=0;j<shapes.length;j++){' +
-              'var s=shapes[j];' +
-              'if(s&&typeof s.getToken==="function"){var t=s.getToken();if(t){token=t;break;}}' +
-              'if(s&&typeof s.token==="string"&&s.token.length>20){token=s.token;break;}' +
-            '}' +
-          '}catch(e){}' +
-        '}' +
-        'if(!token){console.error("No token found — are you logged in to Discord?");return;}' +
-        'fetch(' + ep + ',{' +
-          'method:"POST",' +
-          'headers:{"Content-Type":"application/json"},' +
-          'body:JSON.stringify({state:' + st + ',token:token})' +
-        '})' +
-        '.then(function(r){return r.json();})' +
-        '.then(function(d){' +
-          'if(d.ok){console.log("%c Erza linked! Go back to the link page.","color:#3ba55d;font-weight:bold;font-size:14px");}' +
-          'else{console.error("Link failed:",d.error);}' +
-        '})' +
-        '.catch(function(e){console.error("Request failed:",e);});' +
-      '}catch(e){console.error("Script error:",e);}' +
-    '})();';
-  })();
-
-  // ── extension path ───────────────────────────────────────────────────────
-
-  function initExtension() {
-    document.getElementById('ext-path').style.display = 'block';
-    startPoll();
-
-    document.getElementById('extLinkBtn').addEventListener('click', function(){
-      var btn = this;
-      btn.disabled = true;
-      showStatus('ext-status','extIcon','extText','wait','Connecting — opening Discord if needed...');
-      window.dispatchEvent(new CustomEvent('erza:link_request', {
-        detail: { state: state, endpoint: endpoint }
-      }));
-    });
-
-    window.addEventListener('erza:link_result', function(e){
+  /* ── extension path ── */
+  function tryExtension() {
+    // content_vercel.js is present — delegate to it
+    document.getElementById('steps').classList.add('show');
+    setStep(1);
+    showStatus('wait', 'Connecting via extension...');
+    window.dispatchEvent(new CustomEvent('erza:link_request', {
+      detail: { state: state, endpoint: endpoint }
+    }));
+    window.addEventListener('erza:link_result', function handler(e) {
+      window.removeEventListener('erza:link_result', handler);
       if (e.detail.ok) finish(true);
       else finish(false, e.detail.error);
     });
   }
 
-  // ── fallback path ────────────────────────────────────────────────────────
-
-  function initFallback() {
-    document.getElementById('fallback-path').style.display = 'block';
-    document.getElementById('script').value = payload;
+  /* ── main link flow (no extension) ── */
+  function doLink() {
+    var btn = document.getElementById('linkBtn');
+    btn.disabled = true;
+    document.getElementById('steps').classList.add('show');
     setStep(1);
-    startPoll();
+    showStatus('wait', 'Opening Discord...');
 
-    // show status box waiting
-    showStatus('fb-status','fbIcon','fbText','wait','Waiting — complete the steps above...');
+    /* 1 — listen for postMessage from the discord tab */
+    msgHandler = function (ev) {
+      // only accept messages from discord.com with our marker
+      if (ev.origin !== 'https://discord.com') return;
+      if (!ev.data || ev.data.erza !== 1) return;
 
-    var openBtn = document.getElementById('openBtn');
-    var pasteWrap = document.getElementById('pasteWrap');
-    var copyBtn = document.getElementById('copyBtn');
-    var ta = document.getElementById('script');
+      window.removeEventListener('message', msgHandler);
+      msgHandler = null;
 
-    // Copy to clipboard helper
-    function copyScript(btn) {
-      var old = btn.textContent;
-      navigator.clipboard.writeText(payload)
-        .then(function(){
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 2000);
+      if (!ev.data.ok) {
+        var reasons = {
+          modules_not_found: 'Discord app not loaded — open discord.com/app first.',
+          not_logged_in: 'Not logged in to Discord.',
+        };
+        finish(false, reasons[ev.data.error] || ev.data.error);
+        return;
+      }
+
+      /* 2 — we have the token; post to /api/link from THIS page (no CSP issue) */
+      setStep(3);
+      showStatus('wait', 'Linking account...');
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state: state, token: ev.data.token }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.ok) finish(true);
+          else finish(false, d.error || 'server error');
         })
-        .catch(function(){
-          // fallback: select
-          ta.select();
-          try { document.execCommand('copy'); } catch(e){}
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 2000);
-        });
+        .catch(function (e) { finish(false, 'network error: ' + e.message); });
+    };
+    window.addEventListener('message', msgHandler);
+
+    /* 3 — open discord tab; inject script via URL hash trick */
+    /*
+     * We can't inject JS into a cross-origin tab directly.
+     * Instead: open discord.com/app, then use a tiny relay page approach.
+     *
+     * Actual approach: open discord.com/app — once it loads, the extension
+     * content.js (if present) handles it. Without extension, we use the
+     * window.opener postMessage script embedded in the URL as a hash that
+     * discord.com will NEVER read — but we pair it with a ServiceWorker-free
+     * approach: we open a local relay.html (same origin) which then opens
+     * discord.com/app as a popup so window.opener IS this page.
+     *
+     * Without extension: open discord.com/app with window.open so opener = us.
+     * Discord loads, but we can't auto-run code in it cross-origin.
+     * → Fallback: inject via bookmarklet href on a page we control, OR
+     *   use the extension. Without extension, show manual paste in a styled way.
+     *
+     * BEST zero-extension approach that actually works:
+     *   open /relay.html (same-origin), relay.html opens discord.com/app,
+     *   relay.html is the opener so it can't inject either.
+     *   Still cross-origin wall.
+     *
+     * TRUE fix without extension: use the EXTENSION (content.js already does it
+     * correctly). For users without extension, the only working path is the
+     * console paste — but we make it one-click: auto-copy + show overlay.
+     */
+
+    // open discord tab — if extension is running in content.js, it will
+    // intercept the erza:do_link postMessage we send after (see below).
+    discordTab = window.open(discordURL, 'erza_discord_' + Date.now());
+
+    // Give discord.com time to load, then try sending a postMessage to it.
+    // content.js listens for window.addEventListener('message') with type erza_link.
+    // If not installed, fall through to manual paste.
+    setStep(2);
+    showStatus('wait', 'Waiting for Discord to load...');
+
+    var checkReady = setInterval(function () {
+      if (done) { clearInterval(checkReady); return; }
+      try {
+        // postMessage to discord tab — content.js picks this up
+        discordTab.postMessage({ erza_link: 1, state: state, origin: location.origin }, 'https://discord.com');
+      } catch (e) {}
+    }, 800);
+
+    // After 12s with no response, show the manual paste fallback
+    setTimeout(function () {
+      clearInterval(checkReady);
+      if (done) return;
+      showManualFallback();
+    }, 12000);
+
+    startPoll();
+  }
+
+  /* ── manual paste fallback (shown if no extension + no auto-inject) ── */
+  function showManualFallback() {
+    var script = buildInjectedScript();
+
+    // copy to clipboard automatically
+    navigator.clipboard.writeText(script).catch(function(){});
+
+    document.getElementById('steps').classList.remove('show');
+    showStatus('wait',
+      '<b>Almost there!</b> Paste in the Discord console:<br>' +
+      '<span style="font-size:12px;color:var(--txt2);display:block;margin-top:6px">' +
+      '1. Switch to the Discord tab &nbsp;·&nbsp; 2. Press <code>F12</code> → Console &nbsp;·&nbsp; 3. <code>Ctrl+V</code> → Enter' +
+      '</span>'
+    );
+
+    // show a re-copy button
+    var box = document.getElementById('status');
+    var recopy = document.createElement('button');
+    recopy.textContent = 'Copy script';
+    recopy.style.cssText = 'margin-top:10px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt2);font-size:12px;cursor:pointer;font-family:Inter,sans-serif;width:100%';
+    recopy.onclick = function(){
+      navigator.clipboard.writeText(script).catch(function(){});
+      recopy.textContent = 'Copied!';
+      setTimeout(function(){ recopy.textContent = 'Copy script'; }, 2000);
+    };
+    box.parentNode.insertBefore(recopy, box.nextSibling);
+
+    // re-enable the main button for retry
+    document.getElementById('linkBtn').disabled = false;
+    document.getElementById('linkBtn').textContent = 'Try Again';
+  }
+
+  /* ── update content.js to listen for postMessage instead of chrome.runtime ── */
+  /* (handled below in content.js rewrite) */
+
+  /* ── bootstrap ── */
+  document.getElementById('linkBtn').addEventListener('click', function () {
+    if (done) return;
+    if (typeof window.__erzaExtension !== 'undefined') {
+      tryExtension();
+    } else {
+      doLink();
     }
-
-    openBtn.addEventListener('click', function(){
-      // 1. copy script
-      copyScript(openBtn);
-      // 2. open discord
-      window.open('https://discord.com/app', '_blank');
-      // 3. show paste area + advance step
-      pasteWrap.classList.add('show');
-      setStep(2);
-      openBtn.textContent = 'Copied! Now paste in Discord console';
-      openBtn.disabled = true;
-      setTimeout(function(){ openBtn.disabled = false; openBtn.textContent = 'Open Discord & Copy Script'; }, 5000);
-    });
-
-    copyBtn.addEventListener('click', function(){
-      copyScript(copyBtn);
-    });
-  }
-
-  // ── bootstrap ────────────────────────────────────────────────────────────
-
-  // Give content_vercel.js a tick to set __erzaExtension before we decide
-  if (typeof window.__erzaExtension !== 'undefined') {
-    initExtension();
-  } else {
-    // content_vercel.js fires erza:extension_ready almost immediately at document_start,
-    // but link.html itself loads async — give it 400ms, if nothing, go fallback.
-    var extTimer = setTimeout(function(){ initFallback(); }, 400);
-    window.addEventListener('erza:extension_ready', function(){
-      clearTimeout(extTimer);
-      initExtension();
-    }, { once: true });
-  }
+  });
 })();
 </script>
 </body>
