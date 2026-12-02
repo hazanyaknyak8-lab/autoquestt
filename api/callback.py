@@ -18,6 +18,7 @@ from urllib.parse import urlparse, parse_qs
 import html
 import json
 import os
+import secrets
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -34,6 +35,9 @@ SITE_URL = os.environ.get("SITE_URL", "https://erzaautoquest.vercel.app/")
 
 DISCORD_API = "https://discord.com/api/v10"
 DONE_TTL = 300
+# Session the dashboard uses to ask "whose quest list is this" — separate
+# from oauth:done (bot's handoff), separate from the Discord token itself.
+DASH_SESSION_TTL = 7 * 86400
 
 # IMPORTANT: Discord sits behind Cloudflare, which blocks the default
 # "Python-urllib/x.y" User-Agent with `error code: 1010`. Always send a real one.
@@ -220,9 +224,21 @@ class handler(BaseHTTPRequestHandler):
             return self._page(502, False, "Storage Error",
                               "Login worked but it could not be saved. Try /link again.")
 
+        # Mint a dashboard session so index.html can ask /api/quests "what are
+        # MY quests" without ever seeing the Discord access token itself.
+        redirect_url = SITE_URL
+        try:
+            session = secrets.token_urlsafe(24)
+            _upstash("SET", f"dash:session:{session}", uid, "EX", str(DASH_SESSION_TTL))
+            redirect_url = f"{SITE_URL}?s={session}"
+        except Exception as e:
+            print(f"[callback] dash session create failed uid={uid}: {e}")
+            # Non-fatal — bot linking still works, dashboard just won't show
+            # this user's personal quest list until they relink.
+
         self._page(200, True, "Linked",
                    f"Welcome, {global_name}. Auto-quest is starting. Taking you to the dashboard...",
-                   redirect=SITE_URL)
+                   redirect=redirect_url)
 
     def _page(self, status, ok, title, message, redirect=""):
         body = _render(ok, title, message, redirect)
