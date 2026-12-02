@@ -1,12 +1,11 @@
 """
 GET /api/quests?s=<session>
-Resolves the dashboard session (minted by api/callback.py) to a Discord
-user id, then returns the quest snapshot the bot writes to Upstash at
-quests:<uid> every heartbeat-loop tick (see quest_manager.py).
 
-Vercel env vars needed (same values the bot's .env uses):
-  UPSTASH_REDIS_REST_URL
-  UPSTASH_REDIS_REST_TOKEN
+Changes vs original:
+  - Also reads user:info:<uid> (written by api/link.py) and returns
+    username + avatar_url in the response so the dashboard can display
+    who is logged in.
+  - If user:info is missing, falls back to uid only (dashboard shows uid).
 """
 
 from http.server import BaseHTTPRequestHandler
@@ -16,7 +15,7 @@ import os
 import urllib.error
 import urllib.request
 
-UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
+UPSTASH_URL   = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
 UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
 
 
@@ -44,6 +43,7 @@ class handler(BaseHTTPRequestHandler):
         if not session:
             return self._send(400, {"error": "missing_session"})
 
+        # Resolve session -> uid
         try:
             results = _pipeline([["GET", f"dash:session:{session}"]])
         except urllib.error.HTTPError as e:
@@ -55,20 +55,39 @@ class handler(BaseHTTPRequestHandler):
         if not uid:
             return self._send(401, {"error": "not_linked"})
 
+        # Fetch quests + user info in one pipeline
         try:
-            results = _pipeline([["GET", f"quests:{uid}"]])
+            results = _pipeline([
+                ["GET", f"quests:{uid}"],
+                ["GET", f"user:info:{uid}"],
+            ])
         except Exception as e:
             return self._send(502, {"error": str(e)})
 
-        raw = results[0].get("result")
+        quests_raw = results[0].get("result")
+        user_raw   = results[1].get("result")
+
         quests = []
-        if raw:
+        if quests_raw:
             try:
-                quests = json.loads(raw)
+                quests = json.loads(quests_raw)
             except Exception:
                 quests = []
 
-        self._send(200, {"linked": True, "quests": quests})
+        user_info = {}
+        if user_raw:
+            try:
+                user_info = json.loads(user_raw)
+            except Exception:
+                pass
+
+        self._send(200, {
+            "linked": True,
+            "uid": uid,
+            "username": user_info.get("username", ""),
+            "avatar_url": user_info.get("avatar_url", ""),
+            "quests": quests,
+        })
 
     def _send(self, status, payload):
         body = json.dumps(payload).encode()
