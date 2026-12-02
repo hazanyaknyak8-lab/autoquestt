@@ -1,34 +1,51 @@
-// content_vercel.js — runs on erzaautoquest.vercel.app/link.html
-// Runs at document_start so __erzaExtension is set before the page script checks it.
+// content_vercel.js — runs on erzaautoquest.vercel.app/link.html at document_start
 
 window.__erzaExtension = true;
-
-// Fire event for the page script (runs before DOMContentLoaded so dispatch after a tick)
-document.addEventListener('DOMContentLoaded', function(){
+window.dispatchEvent(new CustomEvent('erza:extension_ready'));
+document.addEventListener('DOMContentLoaded', function () {
   window.dispatchEvent(new CustomEvent('erza:extension_ready'));
 }, { once: true });
-// Also fire immediately in case link.html checked after load
-window.dispatchEvent(new CustomEvent('erza:extension_ready'));
 
-// Bridge link requests → background SW
-window.addEventListener('erza:link_request', async function(e){
-  var detail = e.detail;
+// link.html fires erza:link_request → we ask the background SW for the token
+// → SW → content.js on discord.com grabs token → SW sends it back here
+// → we fire erza:link_result with the token so link.html can POST to /api/link
+window.addEventListener('erza:link_request', async function (e) {
+  const { state, endpoint } = e.detail;
   try {
-    var result = await chrome.runtime.sendMessage({
+    const result = await chrome.runtime.sendMessage({
       type: 'link_request',
-      state: detail.state,
-      endpoint: detail.endpoint,
+      state,
+      endpoint,
     });
-    window.dispatchEvent(new CustomEvent('erza:link_result', { detail: result }));
-  } catch(err) {
+
+    if (!result.ok) {
+      window.dispatchEvent(new CustomEvent('erza:link_result', { detail: result }));
+      return;
+    }
+
+    // We have the token — do the fetch HERE (same origin as link.html, no CSP)
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state, token: result.token }),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      chrome.runtime.sendMessage({ type: 'linked_ok' });
+      window.dispatchEvent(new CustomEvent('erza:link_result', { detail: { ok: true } }));
+    } else {
+      window.dispatchEvent(new CustomEvent('erza:link_result', {
+        detail: { ok: false, error: data.error || 'server_error' },
+      }));
+    }
+  } catch (err) {
     window.dispatchEvent(new CustomEvent('erza:link_result', {
-      detail: { ok: false, error: err.message }
+      detail: { ok: false, error: err.message },
     }));
   }
 });
 
-// Listen for success from background SW
-chrome.runtime.onMessage.addListener(function(msg){
+chrome.runtime.onMessage.addListener(function (msg) {
   if (msg.type === 'linked_ok') {
     window.dispatchEvent(new CustomEvent('erza:link_result', { detail: { ok: true } }));
   }
